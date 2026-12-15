@@ -1,0 +1,73 @@
+{
+  "entities": {
+    "BankAccount": {
+      "title": "BankAccount",
+      "description": "User's personal or family DPS, FDR, Savings, or Current bank account metadata (never stores full account numbers).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "bankName": { "type": "string" },
+        "branch": { "type": "string" },
+        "accountType": { "type": "string", "enum": ["DPS", "FDR", "SAVINGS", "CURRENT"] },
+        "nickname": { "type": "string" },
+        "last4Digits": { "type": "string", "description": "Strictly 4 numeric digits only." },
+        "accountHolder": { "type": "string", "enum": ["SELF", "SPOUSE", "CHILD", "OTHER"] },
+        "nomineeName": { "type": "string" },
+        "interestRate": { "type": "number" },
+        "startDateMillis": { "type": "integer" },
+        "maturityDateMillis": { "type": "integer" },
+        "notes": { "type": "string" },
+        "sampleAccount": { "type": "boolean" },
+        "monthlyInstallment": { "type": "number" },
+        "tenureMonths": { "type": "integer" },
+        "installmentDay": { "type": "integer" },
+        "principalAmount": { "type": "number" },
+        "autoRenewal": { "type": "boolean" },
+        "taxExciseRate": { "type": "number" },
+        "deleted": { "type": "boolean" },
+        "clientUpdatedAt": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Submitted via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Submitted via FieldValue.serverTimestamp()." }
+      },
+      "required": [
+        "userId", "bankName", "branch", "accountType", "nickname", "last4Digits",
+        "accountHolder", "nomineeName", "interestRate", "startDateMillis", "maturityDateMillis",
+        "notes", "sampleAccount", "monthlyInstallment", "tenureMonths", "installmentDay",
+        "principalAmount", "autoRenewal", "taxExciseRate", "deleted", "clientUpdatedAt",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "BankTransaction": {
+      "title": "BankTransaction",
+      "description": "Deposit or Withdrawal transaction entry linked to a BankAccount.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "accountId": { "type": "string" },
+        "txType": { "type": "string", "enum": ["DEPOSIT", "WITHDRAWAL"] },
+        "amount": { "type": "number" },
+        "transactionDateMillis": { "type": "integer" },
+        "installmentMonthKey": { "type": "string" },
+        "notes": { "type": "string" },
+        "deleted": { "type": "boolean" },
+        "clientUpdatedAt": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Submitted via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Submitted via FieldValue.serverTimestamp()." }
+      },
+      "required": [
+        "userId", "accountId", "txType", "amount", "transactionDateMillis",
+        "installmentMonthKey", "notes", "deleted", "clientUpdatedAt", "createdAt", "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/accounts/{accountId}": {
+      "schema": { "$ref": "#/entities/BankAccount" },
+      "description": "Per-user bank accounts isolated by userId."
+    },
+    "/users/{userId}/transactions/{txId}": {
+      "schema": { "$ref": "#/entities/BankTransaction" },
+      "description": "Per-user transactions isolated by userId."
+    }
+  }
+}

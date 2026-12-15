@@ -1,0 +1,239 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Bank Tracker</string>
+    <string name="widget_description">Track total savings and upcoming DPS or FDR dates</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_accounts">Accounts</string>
+    <string name="nav_add">Add</string>
+    <string name="nav_reports">Reports</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Sync Status Pill -->
+    <string name="sync_offline_only">Offline Local</string>
+    <string name="sync_offline_pending">Offline Pending (%1$d)</string>
+    <string name="sync_syncing">Syncing…</string>
+    <string name="sync_auto_synced">Auto-Synced</string>
+    <string name="sync_conflict_badge">%1$d Conflicts</string>
+
+    <!-- Account Types & Holders -->
+    <string name="type_dps">DPS</string>
+    <string name="type_fdr">FDR</string>
+    <string name="type_savings">Savings</string>
+    <string name="type_current">Current</string>
+
+    <string name="holder_self">Self</string>
+    <string name="holder_spouse">Spouse</string>
+    <string name="holder_child">Child</string>
+    <string name="holder_other">Other</string>
+
+    <string name="tx_deposit">Deposit</string>
+    <string name="tx_withdrawal">Withdrawal</string>
+
+    <!-- Home Dashboard -->
+    <string name="home_greeting">Family Banking Portfolio</string>
+    <string name="home_total_savings">Total Savings</string>
+    <string name="home_total_savings_sub">Savings/Current + DPS Deposited + FDR Principal</string>
+    <string name="home_expected_profit">Total Expected Profit</string>
+    <string name="home_active_accounts">%1$s Active Accounts</string>
+    <string name="home_upcoming_title">Upcoming Milestones</string>
+    <string name="home_upcoming_dps_title">DPS Due Within 7 Days</string>
+    <string name="home_upcoming_fdr_title">FDR Maturing Within 30 Days</string>
+    <string name="home_quick_mark_paid">Mark Paid</string>
+    <string name="home_already_paid_month">Paid this month</string>
+    <string name="home_no_upcoming">No DPS installments due in 7 days or FDR maturing in 30 days.</string>
+    <string name="home_due_in_days">Due in %1$s days (Day %2$s)</string>
+    <string name="home_due_today">Due today!</string>
+    <string name="home_matures_in_days">Matures in %1$s days</string>
+    <string name="home_alert_dps_due">DPS Alert: %1$s (%2$s) installment of %3$s is due soon.</string>
+    <string name="home_alert_fdr_7d">Urgent FDR Maturity (≤7d): %1$s matures on %2$s.</string>
+    <string name="home_alert_fdr_30d">FDR Maturity (≤30d): %1$s matures on %2$s.</string>
+    <string name="home_breakdown_bank">Bank-wise Breakdown</string>
+    <string name="home_breakdown_type">Account-Type Breakdown</string>
+    <string name="home_empty_title">No Bank Accounts Yet</string>
+    <string name="home_empty_subtitle">Tap Add below to create your first DPS, FDR, Savings, or Current account.</string>
+
+    <!-- Accounts Screen -->
+    <string name="accounts_search_hint">Search bank, nickname, last 4 digits…</string>
+    <string name="accounts_filter_all">All</string>
+    <string name="accounts_filter_member">Member</string>
+    <string name="accounts_filter_bank">Bank</string>
+    <string name="accounts_clear_sample">Clear Sample Data</string>
+    <string name="accounts_sample_badge">Sample</string>
+    <string name="accounts_last4_masked">•••• %1$s</string>
+    <string name="accounts_current_balance">Current Balance</string>
+    <string name="accounts_maturity_value">Maturity Value</string>
+    <string name="accounts_installment_progress">%1$s / %2$s installments</string>
+    <string name="accounts_no_results">No matching accounts found.</string>
+
+    <!-- Account Detail & Calculators -->
+    <string name="detail_overview">Account Overview</string>
+    <string name="detail_edit">Edit</string>
+    <string name="detail_delete">Delete</string>
+    <string name="detail_delete_confirm_title">Delete Account?</string>
+    <string name="detail_delete_confirm_msg">This account and its transactions will be removed.</string>
+    <string name="detail_cancel">Cancel</string>
+    <string name="detail_confirm">Confirm</string>
+    <string name="detail_nominee">Nominee: %1$s</string>
+    <string name="detail_branch">Branch: %1$s</string>
+    <string name="detail_interest_rate">Interest Rate: %1$s%%</string>
+    <string name="detail_start_date">Start: %1$s</string>
+    <string name="detail_maturity_date">Maturity: %1$s</string>
+    <string name="detail_auto_renewal_yes">Auto-Renewal: Yes</string>
+    <string name="detail_auto_renewal_no">Auto-Renewal: No</string>
+
+    <!-- DPS Section -->
+    <string name="dps_calc_title">DPS Quarterly Compounding Projection</string>
+    <string name="dps_total_deposited">Total Deposited</string>
+    <string name="dps_expected_profit">Expected Profit</string>
+    <string name="dps_maturity_receivable">Maturity Receivable</string>
+    <string name="dps_mark_month_paid">Mark This Month\'s Installment Paid</string>
+    <string name="dps_paid_vs_remaining">Paid: %1$s | Remaining: %2$s</string>
+    <string name="dps_duplicate_month_msg">This month\'s DPS installment is already recorded.</string>
+
+    <!-- FDR Section -->
+    <string name="fdr_calc_title">FDR Return &amp; Tax Deduction</string>
+    <string name="fdr_principal">Principal Deposit</string>
+    <string name="fdr_gross_interest">Gross Interest</string>
+    <string name="fdr_tax_excise_deduction">Tax &amp; Excise Deduction (%1$s%%)</string>
+    <string name="fdr_net_profit">Net Profit</string>
+    <string name="fdr_net_maturity">Net Maturity Receivable</string>
+
+    <!-- Transactions -->
+    <string name="tx_history_title">Transaction History</string>
+    <string name="tx_add_button">Add Transaction</string>
+    <string name="tx_empty">No transactions recorded yet.</string>
+    <string name="tx_edit_title">Edit Transaction</string>
+    <string name="tx_new_title">New Transaction</string>
+    <string name="tx_select_account">Select Account</string>
+    <string name="tx_amount_label">Amount (BDT)</string>
+    <string name="tx_date_label">Transaction Date</string>
+    <string name="tx_notes_label">Notes (Optional)</string>
+    <string name="tx_attach_receipt">Attach Receipt / Certificate</string>
+    <string name="tx_change_receipt">Change Photo</string>
+    <string name="tx_remove_receipt">Remove Photo</string>
+    <string name="tx_save">Save Transaction</string>
+    <string name="tx_attachment_saved">Receipt attached privately</string>
+
+    <!-- Add Quick Choice Menu -->
+    <string name="add_menu_title">Quick Add</string>
+    <string name="add_menu_subtitle">Choose what you want to record</string>
+    <string name="add_menu_account_title">Add Bank Account</string>
+    <string name="add_menu_account_desc">Create a new DPS, FDR, Savings, or Current account</string>
+    <string name="add_menu_tx_title">Add Transaction</string>
+    <string name="add_menu_tx_desc">Log a Deposit or Withdrawal with optional receipt photo</string>
+    <string name="add_menu_sms_title">Paste Bank SMS</string>
+    <string name="add_menu_sms_desc">Zero-permission smart parser auto-fills a draft transaction</string>
+
+    <!-- Account Form -->
+    <string name="form_add_account">Add Bank Account</string>
+    <string name="form_edit_account">Edit Bank Account</string>
+    <string name="form_bank_name">Bank Name (e.g., BRAC Bank)</string>
+    <string name="form_branch">Branch Name</string>
+    <string name="form_account_type">Account Type</string>
+    <string name="form_nickname">Account Nickname</string>
+    <string name="form_last4">Last 4 Digits Only (Privacy Lock)</string>
+    <string name="form_last4_helper">Never enter your full account number. Strictly 4 digits.</string>
+    <string name="form_holder">Account Holder</string>
+    <string name="form_nominee">Nominee Name</string>
+    <string name="form_interest_rate">Interest Rate (%)</string>
+    <string name="form_start_date">Start Date</string>
+    <string name="form_maturity_date">Maturity Date</string>
+    <string name="form_monthly_installment">Monthly Installment (BDT)</string>
+    <string name="form_tenure_months">Total Tenure (Months)</string>
+    <string name="form_installment_day">Monthly Installment Day (1–31)</string>
+    <string name="form_principal_amount">Principal Deposit Amount (BDT)</string>
+    <string name="form_auto_renewal">Auto-Renewal on Maturity</string>
+    <string name="form_tax_rate">Source Tax &amp; Excise Duty (%)</string>
+    <string name="form_notes">Notes</string>
+    <string name="form_save_account">Save Account</string>
+    <string name="form_error_required">Please complete all required fields.</string>
+    <string name="form_error_last4">Last 4 digits must be exactly 4 numeric digits.</string>
+
+    <!-- SMS Parser -->
+    <string name="sms_parser_title">Smart Bank SMS Parser</string>
+    <string name="sms_parser_privacy_note">Zero SMS permissions requested. Paste text or share directly from your Messages app.</string>
+    <string name="sms_input_label">Paste Bank SMS Text</string>
+    <string name="sms_input_placeholder">e.g., Your A/C *4821 has been credited with BDT 10,000.00 on 15-Dec-26…</string>
+    <string name="sms_parse_button">Parse SMS</string>
+    <string name="sms_draft_ready">Draft Transaction Ready</string>
+    <string name="sms_detected_amount">Detected Amount: %1$s</string>
+    <string name="sms_detected_type">Detected Type: %1$s</string>
+    <string name="sms_detected_last4">Detected A/C Last 4: %1$s</string>
+    <string name="sms_matched_account">Matched Account: %1$s</string>
+    <string name="sms_no_match">No account matched last 4 digits — please pick an account.</string>
+    <string name="sms_create_draft">Open Draft Transaction</string>
+    <string name="sms_parse_failed">Could not detect an amount in this SMS text.</string>
+
+    <!-- Reports, Inflation & PDF Export -->
+    <string name="reports_title">Portfolio Reports</string>
+    <string name="reports_deposit_vs_profit">Total Deposit vs Net Profit</string>
+    <string name="reports_deposited_label">Deposited</string>
+    <string name="reports_net_profit_label">Net Profit</string>
+    <string name="reports_inflation_title">Inflation &amp; Real Return Analyzer</string>
+    <string name="reports_inflation_rate">Annual Inflation Rate: %1$s%%</string>
+    <string name="reports_nominal_yield">Avg. Nominal Return: %1$s%%</string>
+    <string name="reports_fisher_real_rate">Fisher Real Return: %1$s%%</string>
+    <string name="reports_real_profit">Purchasing-Power-Adjusted Profit</string>
+    <string name="reports_export_pdf_save">Save A4 PDF Portfolio</string>
+    <string name="reports_export_pdf_share">Share PDF Portfolio</string>
+    <string name="reports_pdf_title">Bank Tracker — A4 Portfolio &amp; Nominee Summary</string>
+    <string name="reports_pdf_saved">A4 PDF portfolio saved successfully.</string>
+    <string name="reports_pdf_error">Could not generate PDF: %1$s</string>
+
+    <!-- Settings, Cloud Sync, Conflict, Backup & Security -->
+    <string name="settings_title">Settings &amp; Sync</string>
+    <string name="settings_language_title">App Language</string>
+    <string name="settings_lang_bn">বাংলা (Bengali)</string>
+    <string name="settings_lang_en">English</string>
+    <string name="settings_theme_title">Appearance</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_theme_system">System</string>
+
+    <string name="settings_cloud_title">Google Cloud Sync (Zero-Tap)</string>
+    <string name="settings_cloud_desc">Works 100% offline. Sign in with Google to automatically sync across devices.</string>
+    <string name="settings_sign_in_google">Sign in with Google</string>
+    <string name="settings_signed_in_as">Signed in as %1$s</string>
+    <string name="settings_sign_out">Sign Out</string>
+
+    <string name="settings_conflicts_title">Multi-Device Conflict Resolution</string>
+    <string name="settings_conflicts_empty">No sync conflicts. All local and cloud records are aligned.</string>
+    <string name="settings_conflict_device">This Device</string>
+    <string name="settings_conflict_cloud">Cloud</string>
+    <string name="settings_conflict_keep_device">Keep This Device</string>
+    <string name="settings_conflict_keep_cloud">Keep Cloud</string>
+
+    <string name="settings_notifications_title">Morning Reminder Notifications (9:00 AM)</string>
+    <string name="settings_notifications_desc">Daily alerts for upcoming DPS installments and FDR maturities</string>
+    <string name="settings_notif_permission_needed">Notification permission required to deliver morning alerts.</string>
+
+    <string name="settings_backup_title">Backup &amp; Restore</string>
+    <string name="settings_export_csv">Export Excel CSV (UTF-8 BOM)</string>
+    <string name="settings_export_json">Export JSON Backup</string>
+    <string name="settings_import_json">Import JSON Backup</string>
+    <string name="settings_backup_success">Backup completed successfully.</string>
+    <string name="settings_restore_success">Backup restored (%1$s accounts, %2$s transactions).</string>
+    <string name="settings_backup_error">Backup operation failed: %1$s</string>
+
+    <string name="settings_security_title">App Security Lock</string>
+    <string name="settings_pin_toggle">4-Digit PIN Lock</string>
+    <string name="settings_biometric_toggle">Fingerprint Unlock (BiometricPrompt)</string>
+    <string name="settings_set_pin_title">Set 4-Digit PIN</string>
+    <string name="settings_enter_pin">Enter 4-Digit PIN</string>
+    <string name="settings_unlock_title">Unlock Bank Tracker</string>
+    <string name="settings_unlock_biometric">Use Fingerprint</string>
+    <string name="settings_pin_wrong">Incorrect PIN. Try again.</string>
+
+    <!-- Notifications & Widget -->
+    <string name="notif_channel_name">Banking Reminders</string>
+    <string name="notif_channel_desc">DPS installment and FDR maturity reminders</string>
+    <string name="notif_dps_title">DPS Installment Due Soon</string>
+    <string name="notif_dps_body">%1$s (%2$s): %3$s installment due in %4$s day(s).</string>
+    <string name="notif_fdr_title">FDR Maturity Reminder</string>
+    <string name="notif_fdr_body">%1$s (%2$s) matures in %3$s day(s).</string>
+    <string name="widget_title">Bank Tracker</string>
+    <string name="widget_next_milestone">Next: %1$s</string>
+    <string name="widget_no_milestone">All installments up to date</string>
+</resources>

@@ -1,0 +1,6 @@
+{
+  "name": "Bank Tracker",
+  "description": "Bilingual Bangladesh personal & family DPS, FDR, Savings, and Current bank account tracker with offline-first Room storage and zero-tap Firestore cloud sync.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

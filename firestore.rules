@@ -1,0 +1,136 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidAccount(data, userId) {
+      return data.userId == userId &&
+             data.bankName is string && data.bankName.size() >= 1 && data.bankName.size() <= 80 &&
+             data.branch is string && data.branch.size() <= 80 &&
+             data.accountType in ['DPS', 'FDR', 'SAVINGS', 'CURRENT'] &&
+             data.nickname is string && data.nickname.size() >= 1 && data.nickname.size() <= 60 &&
+             data.last4Digits is string && data.last4Digits.matches('^[0-9]{4}$') &&
+             data.accountHolder in ['SELF', 'SPOUSE', 'CHILD', 'OTHER'] &&
+             data.nomineeName is string && data.nomineeName.size() <= 80 &&
+             data.interestRate is number && data.interestRate >= 0 && data.interestRate <= 50 &&
+             data.startDateMillis is int && data.startDateMillis >= 0 &&
+             data.maturityDateMillis is int && data.maturityDateMillis >= 0 &&
+             data.notes is string && data.notes.size() <= 500 &&
+             data.sampleAccount is bool &&
+             data.monthlyInstallment is number && data.monthlyInstallment >= 0 && data.monthlyInstallment <= 1000000000 &&
+             data.tenureMonths is int && data.tenureMonths >= 0 && data.tenureMonths <= 600 &&
+             data.installmentDay is int && data.installmentDay >= 1 && data.installmentDay <= 31 &&
+             data.principalAmount is number && data.principalAmount >= 0 && data.principalAmount <= 1000000000 &&
+             data.autoRenewal is bool &&
+             data.taxExciseRate is number && data.taxExciseRate >= 0 && data.taxExciseRate <= 100 &&
+             data.deleted is bool &&
+             data.clientUpdatedAt is int && data.clientUpdatedAt >= 0 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidTransaction(data, userId) {
+      return data.userId == userId &&
+             isValidId(data.accountId) &&
+             data.txType in ['DEPOSIT', 'WITHDRAWAL'] &&
+             data.amount is number && data.amount > 0 && data.amount <= 1000000000 &&
+             data.transactionDateMillis is int && data.transactionDateMillis >= 0 &&
+             data.installmentMonthKey is string && data.installmentMonthKey.size() <= 16 &&
+             data.notes is string && data.notes.size() <= 500 &&
+             data.deleted is bool &&
+             data.clientUpdatedAt is int && data.clientUpdatedAt >= 0 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/accounts/{accountId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(accountId);
+      allow create: if isOwner(userId) &&
+                       isValidId(accountId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'bankName', 'branch', 'accountType', 'nickname', 'last4Digits',
+                         'accountHolder', 'nomineeName', 'interestRate', 'startDateMillis',
+                         'maturityDateMillis', 'notes', 'sampleAccount', 'monthlyInstallment',
+                         'tenureMonths', 'installmentDay', 'principalAmount', 'autoRenewal',
+                         'taxExciseRate', 'deleted', 'clientUpdatedAt', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'bankName', 'branch', 'accountType', 'nickname', 'last4Digits',
+                         'accountHolder', 'nomineeName', 'interestRate', 'startDateMillis',
+                         'maturityDateMillis', 'notes', 'sampleAccount', 'monthlyInstallment',
+                         'tenureMonths', 'installmentDay', 'principalAmount', 'autoRenewal',
+                         'taxExciseRate', 'deleted', 'clientUpdatedAt', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidAccount(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(accountId) &&
+                       isValidAccount(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'bankName', 'branch', 'accountType', 'nickname', 'last4Digits',
+                         'accountHolder', 'nomineeName', 'interestRate', 'startDateMillis',
+                         'maturityDateMillis', 'notes', 'sampleAccount', 'monthlyInstallment',
+                         'tenureMonths', 'installmentDay', 'principalAmount', 'autoRenewal',
+                         'taxExciseRate', 'deleted', 'clientUpdatedAt', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(accountId);
+    }
+
+    match /users/{userId}/transactions/{txId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(txId);
+      allow create: if isOwner(userId) &&
+                       isValidId(txId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'accountId', 'txType', 'amount', 'transactionDateMillis',
+                         'installmentMonthKey', 'notes', 'deleted', 'clientUpdatedAt',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'accountId', 'txType', 'amount', 'transactionDateMillis',
+                         'installmentMonthKey', 'notes', 'deleted', 'clientUpdatedAt',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidTransaction(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(txId) &&
+                       isValidTransaction(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'accountId', 'txType', 'amount', 'transactionDateMillis',
+                         'installmentMonthKey', 'notes', 'deleted', 'clientUpdatedAt', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(txId);
+    }
+  }
+}

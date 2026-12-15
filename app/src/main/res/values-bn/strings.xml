@@ -1,0 +1,239 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Bank Tracker</string>
+    <string name="widget_description">মোট সঞ্চয় এবং আসন্ন DPS বা FDR তারিখ দেখুন</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_home">হোম</string>
+    <string name="nav_accounts">অ্যাকাউন্ট</string>
+    <string name="nav_add">যোগ করুন</string>
+    <string name="nav_reports">রিপোর্ট</string>
+    <string name="nav_settings">সেটিংস</string>
+
+    <!-- Sync Status Pill -->
+    <string name="sync_offline_only">অফলাইন লোকাল</string>
+    <string name="sync_offline_pending">অফলাইনে সিঙ্কের অপেক্ষায় (%1$s)</string>
+    <string name="sync_syncing">সিঙ্ক হচ্ছে…</string>
+    <string name="sync_auto_synced">স্বয়ংক্রিয়ভাবে সিঙ্ক সম্পন্ন</string>
+    <string name="sync_conflict_badge">%1$sটি কনফ্লিক্ট</string>
+
+    <!-- Account Types & Holders -->
+    <string name="type_dps">ডিপিএস (DPS)</string>
+    <string name="type_fdr">এফডিআর (FDR)</string>
+    <string name="type_savings">সঞ্চয়ী</string>
+    <string name="type_current">চলতি</string>
+
+    <string name="holder_self">নিজে</string>
+    <string name="holder_spouse">স্বামী/স্ত্রী</string>
+    <string name="holder_child">সন্তান</string>
+    <string name="holder_other">অন্যান্য</string>
+
+    <string name="tx_deposit">জমা</string>
+    <string name="tx_withdrawal">উত্তোলন</string>
+
+    <!-- Home Dashboard -->
+    <string name="home_greeting">পারিবারিক ব্যাংকিং পোর্টফোলিও</string>
+    <string name="home_total_savings">মোট সঞ্চয়</string>
+    <string name="home_total_savings_sub">সঞ্চয়ী/চলতি + DPS জমা + FDR মূলধন</string>
+    <string name="home_expected_profit">মোট প্রত্যাশিত মুনাফা</string>
+    <string name="home_active_accounts">সক্রিয় অ্যাকাউন্ট: %1$sটি</string>
+    <string name="home_upcoming_title">আসন্ন সময়সূচি</string>
+    <string name="home_upcoming_dps_title">আগামী ৭ দিনে DPS কিস্তি</string>
+    <string name="home_upcoming_fdr_title">আগামী ৩০ দিনে FDR মেয়াদপূর্তি</string>
+    <string name="home_quick_mark_paid">পরিশোধ করুন</string>
+    <string name="home_already_paid_month">এই মাসে পরিশোধিত</string>
+    <string name="home_no_upcoming">আগামী ৭ দিনে কোনো DPS কিস্তি বা ৩০ দিনে কোনো FDR মেয়াদপূর্তি নেই।</string>
+    <string name="home_due_in_days">%1$s দিন বাকি (তারিখ %2$s)</string>
+    <string name="home_due_today">আজই কিস্তি দেওয়ার দিন!</string>
+    <string name="home_matures_in_days">%1$s দিন পর মেয়াদপূর্তি</string>
+    <string name="home_alert_dps_due">DPS সতর্কতা: %1$s (%2$s)-এর %3$s কিস্তি শীঘ্রই জমা দিতে হবে।</string>
+    <string name="home_alert_fdr_7d">জরুরি FDR মেয়াদপূর্তি (≤৭ দিন): %1$s-এর মেয়াদ শেষ হবে %2$s।</string>
+    <string name="home_alert_fdr_30d">FDR মেয়াদপূর্তি (≤৩০ দিন): %1$s-এর মেয়াদ শেষ হবে %2$s।</string>
+    <string name="home_breakdown_bank">ব্যাংক অনুযায়ী বিভাজন</string>
+    <string name="home_breakdown_type">অ্যাকাউন্ট ধরন অনুযায়ী বিভাজন</string>
+    <string name="home_empty_title">এখনও কোনো ব্যাংক অ্যাকাউন্ট নেই</string>
+    <string name="home_empty_subtitle">আপনার প্রথম DPS, FDR, সঞ্চয়ী বা চলতি অ্যাকাউন্ট যুক্ত করতে নিচের যোগ করুন ট্যাবে ট্যাপ করুন।</string>
+
+    <!-- Accounts Screen -->
+    <string name="accounts_search_hint">ব্যাংক, ডাকনাম বা শেষ ৪ ডিজিট খুঁজুন…</string>
+    <string name="accounts_filter_all">সব</string>
+    <string name="accounts_filter_member">সদস্য</string>
+    <string name="accounts_filter_bank">ব্যাংক</string>
+    <string name="accounts_clear_sample">নমুনা ডেটা মুছুন</string>
+    <string name="accounts_sample_badge">নমুনা</string>
+    <string name="accounts_last4_masked">•••• %1$s</string>
+    <string name="accounts_current_balance">বর্তমান ব্যালেন্স</string>
+    <string name="accounts_maturity_value">মেয়াদপূর্তিতে প্রাপ্য</string>
+    <string name="accounts_installment_progress">%1$s / %2$s কিস্তি</string>
+    <string name="accounts_no_results">কোনো মিল খুঁজে পাওয়া যায়নি।</string>
+
+    <!-- Account Detail & Calculators -->
+    <string name="detail_overview">অ্যাকাউন্টের বিবরণ</string>
+    <string name="detail_edit">সম্পাদনা</string>
+    <string name="detail_delete">মুছে ফেলুন</string>
+    <string name="detail_delete_confirm_title">অ্যাকাউন্ট মুছবেন?</string>
+    <string name="detail_delete_confirm_msg">এই অ্যাকাউন্ট এবং এর লেনদেনগুলো মুছে ফেলা হবে।</string>
+    <string name="detail_cancel">বাতিল</string>
+    <string name="detail_confirm">নিশ্চিত করুন</string>
+    <string name="detail_nominee">নমিনি: %1$s</string>
+    <string name="detail_branch">শাখা: %1$s</string>
+    <string name="detail_interest_rate">সুদের হার: %1$s%%</string>
+    <string name="detail_start_date">শুরু: %1$s</string>
+    <string name="detail_maturity_date">মেয়াদপূর্তি: %1$s</string>
+    <string name="detail_auto_renewal_yes">স্বয়ংক্রিয় নবায়ন: হ্যাঁ</string>
+    <string name="detail_auto_renewal_no">স্বয়ংক্রিয় নবায়ন: না</string>
+
+    <!-- DPS Section -->
+    <string name="dps_calc_title">DPS ত্রৈমাসিক চক্রবৃদ্ধি হিসাব</string>
+    <string name="dps_total_deposited">মোট জমা</string>
+    <string name="dps_expected_profit">প্রত্যাশিত মুনাফা</string>
+    <string name="dps_maturity_receivable">মেয়াদপূর্তিতে প্রাপ্য</string>
+    <string name="dps_mark_month_paid">এই মাসের কিস্তি দেওয়া হয়েছে</string>
+    <string name="dps_paid_vs_remaining">পরিশোধিত: %1$s | বাকি: %2$s</string>
+    <string name="dps_duplicate_month_msg">এই মাসের DPS কিস্তি ইতিমধ্যেই জমা হিসেবে যুক্ত করা হয়েছে।</string>
+
+    <!-- FDR Section -->
+    <string name="fdr_calc_title">FDR মুনাফা ও উৎসে কর হিসাব</string>
+    <string name="fdr_principal">মূল জমার পরিমাণ</string>
+    <string name="fdr_gross_interest">মোট সুদ</string>
+    <string name="fdr_tax_excise_deduction">উৎসে কর ও আবগারি শুল্ক (%1$s%%)</string>
+    <string name="fdr_net_profit">নিট মুনাফা</string>
+    <string name="fdr_net_maturity">কর্তন-পরবর্তী প্রাপ্য অর্থ</string>
+
+    <!-- Transactions -->
+    <string name="tx_history_title">লেনদেনের ইতিহাস</string>
+    <string name="tx_add_button">লেনদেন যোগ করুন</string>
+    <string name="tx_empty">এখনও কোনো লেনদেন যুক্ত করা হয়নি।</string>
+    <string name="tx_edit_title">লেনদেন সম্পাদনা</string>
+    <string name="tx_new_title">নতুন লেনদেন</string>
+    <string name="tx_select_account">অ্যাকাউন্ট বেছে নিন</string>
+    <string name="tx_amount_label">টাকার পরিমাণ (৳)</string>
+    <string name="tx_date_label">লেনদেনের তারিখ</string>
+    <string name="tx_notes_label">মন্তব্য (ঐচ্ছিক)</string>
+    <string name="tx_attach_receipt">রসিদ / সার্টিফিকেটের ছবি যুক্ত করুন</string>
+    <string name="tx_change_receipt">ছবি পরিবর্তন করুন</string>
+    <string name="tx_remove_receipt">ছবি সরান</string>
+    <string name="tx_save">লেনদেন সংরক্ষণ করুন</string>
+    <string name="tx_attachment_saved">রসিদ নিরাপদ স্টোরেজে সংরক্ষিত</string>
+
+    <!-- Add Quick Choice Menu -->
+    <string name="add_menu_title">দ্রুত যোগ করুন</string>
+    <string name="add_menu_subtitle">আপনি কী যুক্ত করতে চান তা বেছে নিন</string>
+    <string name="add_menu_account_title">নতুন ব্যাংক অ্যাকাউন্ট</string>
+    <string name="add_menu_account_desc">নতুন DPS, FDR, সঞ্চয়ী বা চলতি অ্যাকাউন্ট তৈরি করুন</string>
+    <string name="add_menu_tx_title">নতুন লেনদেন</string>
+    <string name="add_menu_tx_desc">রসিদের ছবিসহ জমা বা উত্তোলন হিসাব লিখুন</string>
+    <string name="add_menu_sms_title">ব্যাংক SMS পেস্ট করুন</string>
+    <string name="add_menu_sms_desc">শূন্য-অনুমতি পার্সার স্বয়ংক্রিয়ভাবে খসড়া লেনদেন তৈরি করবে</string>
+
+    <!-- Account Form -->
+    <string name="form_add_account">নতুন ব্যাংক অ্যাকাউন্ট</string>
+    <string name="form_edit_account">অ্যাকাউন্ট সম্পাদনা</string>
+    <string name="form_bank_name">ব্যাংকের নাম (যেমন: BRAC Bank)</string>
+    <string name="form_branch">শাখার নাম</string>
+    <string name="form_account_type">অ্যাকাউন্টের ধরন</string>
+    <string name="form_nickname">অ্যাকাউন্টের ডাকনাম</string>
+    <string name="form_last4">শুধু শেষ ৪ ডিজিট (গোপনীয়তা)</string>
+    <string name="form_last4_helper">কখনোই সম্পূর্ণ অ্যাকাউন্ট নম্বর দেবেন না। সর্বোচ্চ ৪টি সংখ্যা দিন।</string>
+    <string name="form_holder">অ্যাকাউন্টধারী</string>
+    <string name="form_nominee">নমিনির নাম</string>
+    <string name="form_interest_rate">সুদের হার (%)</string>
+    <string name="form_start_date">শুরুর তারিখ</string>
+    <string name="form_maturity_date">মেয়াদপূর্তির তারিখ</string>
+    <string name="form_monthly_installment">মাসিক কিস্তির পরিমাণ (৳)</string>
+    <string name="form_tenure_months">মোট মেয়াদ (মাসে)</string>
+    <string name="form_installment_day">মাসিক কিস্তি জমার দিন (১–৩১)</string>
+    <string name="form_principal_amount">মূল জমার পরিমাণ (৳)</string>
+    <string name="form_auto_renewal">মেয়াদশেষে স্বয়ংক্রিয় নবায়ন</string>
+    <string name="form_tax_rate">উৎসে কর ও আবগারি শুল্ক (%)</string>
+    <string name="form_notes">মন্তব্য</string>
+    <string name="form_save_account">অ্যাকাউন্ট সংরক্ষণ করুন</string>
+    <string name="form_error_required">অনুগ্রহ করে সব প্রয়োজনীয় তথ্য পূরণ করুন।</string>
+    <string name="form_error_last4">শেষ ৪ ডিজিট অবশ্যই ঠিক ৪টি সংখ্যার হতে হবে।</string>
+
+    <!-- SMS Parser -->
+    <string name="sms_parser_title">স্মার্ট ব্যাংক SMS পার্সার</string>
+    <string name="sms_parser_privacy_note">কোনো SMS পারমিশন প্রয়োজন নেই। SMS কপি করে পেস্ট করুন অথবা মেসেজ অ্যাপ থেকে শেয়ার করুন।</string>
+    <string name="sms_input_label">ব্যাংক SMS টেক্সট পেস্ট করুন</string>
+    <string name="sms_input_placeholder">যেমন: Your A/C *4821 has been credited with BDT 10,000.00…</string>
+    <string name="sms_parse_button">SMS বিশ্লেষণ করুন</string>
+    <string name="sms_draft_ready">খসড়া লেনদেন প্রস্তুত</string>
+    <string name="sms_detected_amount">শনাক্তকৃত পরিমাণ: %1$s</string>
+    <string name="sms_detected_type">লেনদেনের ধরন: %1$s</string>
+    <string name="sms_detected_last4">শনাক্তকৃত শেষ ৪ ডিজিট: %1$s</string>
+    <string name="sms_matched_account">মিলে যাওয়া অ্যাকাউন্ট: %1$s</string>
+    <string name="sms_no_match">শেষ ৪ ডিজিটের সাথে কোনো অ্যাকাউন্ট মেলেনি — অনুগ্রহ করে বেছে নিন।</string>
+    <string name="sms_create_draft">খসড়া লেনদেন খুলুন</string>
+    <string name="sms_parse_failed">এই SMS টেক্সট থেকে টাকার পরিমাণ শনাক্ত করা যায়নি।</string>
+
+    <!-- Reports, Inflation & PDF Export -->
+    <string name="reports_title">পোর্টফোলিও রিপোর্ট</string>
+    <string name="reports_deposit_vs_profit">মোট জমা বনাম নিট মুনাফা</string>
+    <string name="reports_deposited_label">মোট জমা</string>
+    <string name="reports_net_profit_label">নিট মুনাফা</string>
+    <string name="reports_inflation_title">মুদ্রাস্ফীতি ও প্রকৃত রিটার্ন বিশ্লেষক</string>
+    <string name="reports_inflation_rate">বার্ষিক মুদ্রাস্ফীতির হার: %1$s%%</string>
+    <string name="reports_nominal_yield">গড় নামমাত্র রিটার্ন: %1$s%%</string>
+    <string name="reports_fisher_real_rate">ফিশার প্রকৃত রিটার্ন: %1$s%%</string>
+    <string name="reports_real_profit">ক্রয়ক্ষমতা সমন্বিত মুনাফা</string>
+    <string name="reports_export_pdf_save">A4 PDF সংরক্ষণ করুন</string>
+    <string name="reports_export_pdf_share">PDF শেয়ার করুন</string>
+    <string name="reports_pdf_title">Bank Tracker — A4 পোর্টফোলিও ও নমিনি সারাংশ</string>
+    <string name="reports_pdf_saved">A4 PDF পোর্টফোলিও সফলভাবে সংরক্ষিত হয়েছে।</string>
+    <string name="reports_pdf_error">PDF তৈরি করা যায়নি: %1$s</string>
+
+    <!-- Settings, Cloud Sync, Conflict, Backup & Security -->
+    <string name="settings_title">সেটিংস ও ক্লাউড সিঙ্ক</string>
+    <string name="settings_language_title">অ্যাপের ভাষা</string>
+    <string name="settings_lang_bn">বাংলা</string>
+    <string name="settings_lang_en">English</string>
+    <string name="settings_theme_title">থিম মোড</string>
+    <string name="settings_theme_light">লাইট</string>
+    <string name="settings_theme_dark">ডার্ক</string>
+    <string name="settings_theme_system">সিস্টেম</string>
+
+    <string name="settings_cloud_title">গুগল ক্লাউড সিঙ্ক (শূন্য-ট্যাপ)</string>
+    <string name="settings_cloud_desc">সম্পূর্ণ অফলাইনে কাজ করে। সব ডিভাইসে স্বয়ংক্রিয় সিঙ্কের জন্য গুগলে সাইন ইন করুন।</string>
+    <string name="settings_sign_in_google">Google দিয়ে সাইন ইন করুন</string>
+    <string name="settings_signed_in_as">%1$s হিসেবে যুক্ত</string>
+    <string name="settings_sign_out">সাইন আউট</string>
+
+    <string name="settings_conflicts_title">মাল্টি-ডিভাইস কনফ্লিক্ট সমাধান</string>
+    <string name="settings_conflicts_empty">কোনো সিঙ্ক কনফ্লিক্ট নেই। সব ডেটা সামঞ্জস্যপূর্ণ।</string>
+    <string name="settings_conflict_device">এই ডিভাইস</string>
+    <string name="settings_conflict_cloud">ক্লাউড</string>
+    <string name="settings_conflict_keep_device">এই ডিভাইসের ডেটা রাখুন</string>
+    <string name="settings_conflict_keep_cloud">ক্লাউডের ডেটা রাখুন</string>
+
+    <string name="settings_notifications_title">সকাল ৯:০০ টার রিমাইন্ডার নোটিফিকেশন</string>
+    <string name="settings_notifications_desc">আসন্ন DPS কিস্তি ও FDR মেয়াদপূর্তির দৈনিক সতর্কতা</string>
+    <string name="settings_notif_permission_needed">সকালের রিমাইন্ডার পাঠাতে নোটিফিকেশন অনুমতি প্রয়োজন।</string>
+
+    <string name="settings_backup_title">ব্যাকআপ ও রিস্টোর</string>
+    <string name="settings_export_csv">Excel CSV এক্সপোর্ট (UTF-8 BOM)</string>
+    <string name="settings_export_json">JSON ব্যাকআপ এক্সপোর্ট</string>
+    <string name="settings_import_json">JSON ব্যাকআপ ইমপোর্ট</string>
+    <string name="settings_backup_success">ব্যাকআপ সফলভাবে সম্পন্ন হয়েছে।</string>
+    <string name="settings_restore_success">ব্যাকআপ রিস্টোর হয়েছে (%1$s অ্যাকাউন্ট, %2$s লেনদেন)।</string>
+    <string name="settings_backup_error">ব্যাকআপ ব্যর্থ হয়েছে: %1$s</string>
+
+    <string name="settings_security_title">নিরাপত্তা লক</string>
+    <string name="settings_pin_toggle">৪-ডিজিটের PIN লক</string>
+    <string name="settings_biometric_toggle">ফিঙ্গারপ্রিন্ট আনলক (BiometricPrompt)</string>
+    <string name="settings_set_pin_title">৪-ডিজিটের PIN সেট করুন</string>
+    <string name="settings_enter_pin">৪-ডিজিটের PIN দিন</string>
+    <string name="settings_unlock_title">Bank Tracker আনলক করুন</string>
+    <string name="settings_unlock_biometric">ফিঙ্গারপ্রিন্ট ব্যবহার করুন</string>
+    <string name="settings_pin_wrong">ভুল PIN। আবার চেষ্টা করুন।</string>
+
+    <!-- Notifications & Widget -->
+    <string name="notif_channel_name">ব্যাংকিং রিমাইন্ডার</string>
+    <string name="notif_channel_desc">DPS কিস্তি এবং FDR মেয়াদপূর্তির রিমাইন্ডার</string>
+    <string name="notif_dps_title">DPS কিস্তি জমা দেওয়ার সময় হয়েছে</string>
+    <string name="notif_dps_body">%1$s (%2$s): %3$s কিস্তি দিতে %4$s দিন বাকি।</string>
+    <string name="notif_fdr_title">FDR মেয়াদপূর্তির রিমাইন্ডার</string>
+    <string name="notif_fdr_body">%1$s (%2$s)-এর মেয়াদ শেষ হতে %3$s দিন বাকি।</string>
+    <string name="widget_title">Bank Tracker</string>
+    <string name="widget_next_milestone">পরবর্তী: %1$s</string>
+    <string name="widget_no_milestone">সব কিস্তি হালনাগাদ আছে</string>
+</resources>
