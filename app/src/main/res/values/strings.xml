@@ -468,5 +468,58 @@
     <string name="settings_info_records_val">%1$s A/C • %2$s Tx</string>
     <string name="settings_info_bank_dir">Bangladesh Bank Directory</string>
     <string name="settings_info_bank_dir_val">%1$s Scheduled Banks</string>
+
+    <!-- Accounts Executive Redesign & Detail Hero / Statement Share -->
+    <string name="accounts_summary_total_label">Filtered Portfolio Balance</string>
+    <string name="accounts_summary_showing">%1$s Accounts</string>
+    <string name="accounts_attention_count">%1$s Need Attention</string>
+    <string name="accounts_clear_search_cd">Clear search</string>
+    <string name="accounts_filter_due">Due / Matured</string>
+    <string name="accounts_filters_more">Filters</string>
+    <string name="accounts_sort_title">Sort Order</string>
+    <string name="accounts_reset_filters">Reset</string>
+    <string name="accounts_days_left">%1$s d left</string>
+    <string name="accounts_matured_ago">Matured %1$s d ago</string>
+    <string name="accounts_tx_count_label">%1$s transaction(s)</string>
+    <string name="accounts_quick_add_tx">+ Tx</string>
+    <string name="detail_share_statement">Share Statement</string>
+    <string name="detail_more_actions_cd">More actions</string>
+
+    <!-- 64-District Branch, Uposhakha, Global Search & Custom Branch Save -->
+    <string name="form_global_branch_finder_cta">Search all banks, branches, Uposhakha &amp; routing</string>
+    <string name="form_global_branch_finder_sub">Find any branch across 64 districts without picking a bank first</string>
+    <string name="global_branch_finder_title">Find Bank, Branch &amp; Uposhakha</string>
+    <string name="global_branch_finder_search">Type branch, Uposhakha, district, bank, or 9-digit routing…</string>
+    <string name="branch_kind_all">All</string>
+    <string name="branch_kind_branch">Branch</string>
+    <string name="branch_kind_sub_branch">Uposhakha</string>
+    <string name="branch_kind_islamic">Islamic</string>
+    <string name="branch_filter_saved_only">Saved (%1$s)</string>
+    <string name="branch_filter_district_all">All 64 Districts</string>
+    <string name="branch_filter_district_selected">District: %1$s</string>
+    <string name="district_picker_title">Filter by District (64 Districts)</string>
+    <string name="district_picker_search">Search district or division…</string>
+    <string name="branch_scope_all_banks">Search All Banks</string>
+    <string name="branch_save_custom_cta">Save new branch / Uposhakha permanently</string>
+    <string name="branch_save_custom_with_query">Save \"%1$s\" permanently</string>
+    <string name="custom_branch_dialog_title">Save Branch / Uposhakha</string>
+    <string name="custom_branch_edit_title">Edit Saved Branch / Uposhakha</string>
+    <string name="custom_branch_bank_label">Bank Name</string>
+    <string name="custom_branch_kind_label">Type</string>
+    <string name="custom_branch_name_label">Branch / Uposhakha Name</string>
+    <string name="custom_branch_district_label">District (64 Districts)</string>
+    <string name="custom_branch_routing_label">9-Digit BEFTN Routing No (Optional)</string>
+    <string name="custom_branch_routing_helper">Leave empty if unknown, or enter exact 9 digits from cheque leaf.</string>
+    <string name="custom_branch_routing_error">Routing number must be empty or exactly 9 digits.</string>
+    <string name="custom_branch_prefix_mismatch">Note: Expected BEFTN prefix for this bank is %1$s.</string>
+    <string name="custom_branch_name_error">Enter branch or Uposhakha name.</string>
+    <string name="custom_branch_bank_error">Select or enter a bank name.</string>
+    <string name="custom_branch_save_btn">Save Permanently</string>
+    <string name="custom_branch_saved_badge">Saved</string>
+    <string name="custom_branch_edit_cd">Edit saved branch</string>
+    <string name="custom_branch_delete_cd">Delete saved branch</string>
+    <string name="routing_custom_saved_label">Saved Routing No (BEFTN): %1$s</string>
+    <string name="global_search_empty">No matching branches or Uposhakha found — try another spelling or save it permanently below.</string>
+    <string name="settings_info_bank_dir_val_rich">%1$s Banks • 64 Districts (%2$s Saved)</string>
 </resources>
 

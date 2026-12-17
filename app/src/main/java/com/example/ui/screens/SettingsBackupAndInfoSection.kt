@@ -254,8 +254,9 @@ fun SettingsAppearanceBackupInfoSection(
         InfoStatRow(
             label = stringResource(R.string.settings_info_bank_dir),
             value = stringResource(
-                R.string.settings_info_bank_dir_val,
-                BanglaFormatters.formatInt(BangladeshBankCatalog.scheduledBanks.size, isBangla)
+                R.string.settings_info_bank_dir_val_rich,
+                BanglaFormatters.formatInt(BangladeshBankCatalog.scheduledBanks.size, isBangla),
+                BanglaFormatters.formatInt(uiState.settings.customBranches.size, isBangla)
             )
         )
     }

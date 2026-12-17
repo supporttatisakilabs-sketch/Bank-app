@@ -468,5 +468,58 @@
     <string name="settings_info_records_val">%1$sটি অ্যাকাউন্ট • %2$sটি লেনদেন</string>
     <string name="settings_info_bank_dir">বাংলাদেশ ব্যাংক ডিরেক্টরি</string>
     <string name="settings_info_bank_dir_val">%1$sটি তফসিলি ব্যাংক</string>
+
+    <!-- Accounts Executive Redesign & Detail Hero / Statement Share -->
+    <string name="accounts_summary_total_label">নির্বাচিত অ্যাকাউন্টের মোট সঞ্চয়</string>
+    <string name="accounts_summary_showing">%1$sটি অ্যাকাউন্ট</string>
+    <string name="accounts_attention_count">%1$sটি মনোযোগ প্রয়োজন</string>
+    <string name="accounts_clear_search_cd">সার্চ মুছুন</string>
+    <string name="accounts_filter_due">বকেয়া / মেয়াদোত্তীর্ণ</string>
+    <string name="accounts_filters_more">ফিল্টার</string>
+    <string name="accounts_sort_title">সাজানোর ধরন</string>
+    <string name="accounts_reset_filters">রিসেট</string>
+    <string name="accounts_days_left">%1$s দিন বাকি</string>
+    <string name="accounts_matured_ago">%1$s দিন আগে মেয়াদপূর্তি</string>
+    <string name="accounts_tx_count_label">%1$sটি লেনদেন</string>
+    <string name="accounts_quick_add_tx">+ লেনদেন</string>
+    <string name="detail_share_statement">বিবরণী শেয়ার</string>
+    <string name="detail_more_actions_cd">আরও বিকল্প</string>
+
+    <!-- 64-District Branch, Uposhakha, Global Search & Custom Branch Save -->
+    <string name="form_global_branch_finder_cta">সব ব্যাংক, শাখা, উপশাখা ও রাউটিং খুঁজুন</string>
+    <string name="form_global_branch_finder_sub">আগে ব্যাংক না বেছেই ৬৪ জেলার শাখা-উপশাখা সার্চ করুন</string>
+    <string name="global_branch_finder_title">ব্যাংক, শাখা ও উপশাখা খুঁজুন</string>
+    <string name="global_branch_finder_search">শাখা, উপশাখা, জেলা, ব্যাংক বা ৯-ডিজিট রাউটিং লিখুন…</string>
+    <string name="branch_kind_all">সব</string>
+    <string name="branch_kind_branch">শাখা</string>
+    <string name="branch_kind_sub_branch">উপশাখা</string>
+    <string name="branch_kind_islamic">ইসলামী</string>
+    <string name="branch_filter_saved_only">সেভ করা (%1$s)</string>
+    <string name="branch_filter_district_all">সব ৬৪ জেলা</string>
+    <string name="branch_filter_district_selected">জেলা: %1$s</string>
+    <string name="district_picker_title">জেলা বেছে নিন (৬৪ জেলা)</string>
+    <string name="district_picker_search">জেলা বা বিভাগের নাম লিখুন…</string>
+    <string name="branch_scope_all_banks">সব ব্যাংকে খুঁজুন</string>
+    <string name="branch_save_custom_cta">নতুন শাখা / উপশাখা স্থায়ীভাবে সেভ করুন</string>
+    <string name="branch_save_custom_with_query">\"%1$s\" স্থায়ীভাবে সেভ করুন</string>
+    <string name="custom_branch_dialog_title">নতুন শাখা / উপশাখা সেভ করুন</string>
+    <string name="custom_branch_edit_title">সেভ করা শাখা / উপশাখা এডিট</string>
+    <string name="custom_branch_bank_label">ব্যাংকের নাম</string>
+    <string name="custom_branch_kind_label">ধরন</string>
+    <string name="custom_branch_name_label">শাখা / উপশাখার নাম</string>
+    <string name="custom_branch_district_label">জেলা (৬৪ জেলা)</string>
+    <string name="custom_branch_routing_label">৯-ডিজিট BEFTN রাউটিং নম্বর (ঐচ্ছিক)</string>
+    <string name="custom_branch_routing_helper">জানা না থাকলে খালি রাখুন, বা চেকবইয়ের ৯ ডিজিট লিখুন।</string>
+    <string name="custom_branch_routing_error">রাউটিং নম্বর খালি রাখুন অথবা ঠিক ৯ ডিজিট দিন।</string>
+    <string name="custom_branch_prefix_mismatch">সতর্কতা: এই ব্যাংকের BEFTN প্রিফিক্স সাধারণত %1$s দিয়ে শুরু হয়।</string>
+    <string name="custom_branch_name_error">শাখা বা উপশাখার নাম লিখুন।</string>
+    <string name="custom_branch_bank_error">ব্যাংকের নাম নির্বাচন করুন বা লিখুন।</string>
+    <string name="custom_branch_save_btn">স্থায়ীভাবে সেভ করুন</string>
+    <string name="custom_branch_saved_badge">সেভ করা</string>
+    <string name="custom_branch_edit_cd">সেভ করা শাখা এডিট করুন</string>
+    <string name="custom_branch_delete_cd">সেভ করা শাখা মুছুন</string>
+    <string name="routing_custom_saved_label">সেভ করা রাউটিং নম্বর (BEFTN): %1$s</string>
+    <string name="global_search_empty">মিলে যাওয়া শাখা বা উপশাখা পাওয়া যায়নি — অন্য বানান চেষ্টা করুন বা নিচ থেকে স্থায়ীভাবে সেভ করুন।</string>
+    <string name="settings_info_bank_dir_val_rich">%1$sটি ব্যাংক • ৬৪ জেলা (%2$sটি সেভ)</string>
 </resources>
 

@@ -43,6 +43,7 @@ class BankTrackerApp : Application() {
         appScope.launch {
             repository.purgeDemoDataOnStartup()
             val settings = preferences.settingsFlow.first()
+            com.example.data.directory.BangladeshBankCatalog.updateCustomBranches(settings.customBranches)
             val currentLocales = AppCompatDelegate.getApplicationLocales()
             if (currentLocales.isEmpty) {
                 withContext(Dispatchers.Main) {

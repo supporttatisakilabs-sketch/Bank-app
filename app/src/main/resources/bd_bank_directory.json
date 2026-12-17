@@ -1,0 +1,343 @@
+{
+  "districts": [
+    {"code": "dhk", "en": "Dhaka", "bn": "ঢাকা", "divEn": "Dhaka", "divBn": "ঢাকা", "aliases": ["dhaka", "daka"]},
+    {"code": "gaz", "en": "Gazipur", "bn": "গাজীপুর", "divEn": "Dhaka", "divBn": "ঢাকা", "aliases": ["tongi", "joydebpur"]},
+    {"code": "nar", "en": "Narayanganj", "bn": "নারায়ণগঞ্জ", "divEn": "Dhaka", "divBn": "ঢাকা", "aliases": ["narayangonj", "chashara"]},
+    {"code": "nrs", "en": "Narsingdi", "bn": "নরসিংদী", "divEn": "Dhaka", "divBn": "ঢাকা", "aliases": ["narsingdhi", "madhabdi"]},
+    {"code": "mun", "en": "Munshiganj", "bn": "মুন্সীগঞ্জ", "divEn": "Dhaka", "divBn": "ঢাকা", "aliases": ["bikrampur", "munshigonj"]},
+    {"code": "man", "en": "Manikganj", "bn": "মানিকগঞ্জ", "divEn": "Dhaka", "divBn": "ঢাকা", "aliases": ["manikgonj"]},
+    {"code": "tan", "en": "Tangail", "bn": "টাঙ্গাইল", "divEn": "Dhaka", "divBn": "ঢাকা", "aliases": ["tangail"]},
+    {"code": "kis", "en": "Kishoreganj", "bn": "কিশোরগঞ্জ", "divEn": "Dhaka", "divBn": "ঢাকা", "aliases": ["bhairab", "kishoregonj"]},
+    {"code": "far", "en": "Faridpur", "bn": "ফরিদপুর", "divEn": "Dhaka", "divBn": "ঢাকা", "aliases": ["bhanga"]},
+    {"code": "gop", "en": "Gopalganj", "bn": "গোপালগঞ্জ", "divEn": "Dhaka", "divBn": "ঢাকা", "aliases": ["gopalgonj"]},
+    {"code": "mad", "en": "Madaripur", "bn": "মাদারীপুর", "divEn": "Dhaka", "divBn": "ঢাকা", "aliases": ["shibchar"]},
+    {"code": "raj", "en": "Rajbari", "bn": "রাজবাড়ী", "divEn": "Dhaka", "divBn": "ঢাকা", "aliases": ["goalanda"]},
+    {"code": "sha", "en": "Shariatpur", "bn": "শরীয়তপুর", "divEn": "Dhaka", "divBn": "ঢাকা", "aliases": ["shariotpur"]},
+    {"code": "ctg", "en": "Chattogram", "bn": "চট্টগ্রাম", "divEn": "Chattogram", "divBn": "চট্টগ্রাম", "aliases": ["chittagong", "ctg", "agrabad", "gec"]},
+    {"code": "cox", "en": "Cox's Bazar", "bn": "কক্সবাজার", "divEn": "Chattogram", "divBn": "চট্টগ্রাম", "aliases": ["coxs bazar", "coxsbazar", "teknaf", "chakaria"]},
+    {"code": "cum", "en": "Cumilla", "bn": "কুমিল্লা", "divEn": "Chattogram", "divBn": "চট্টগ্রাম", "aliases": ["comilla", "kandirpar"]},
+    {"code": "bra", "en": "Brahmanbaria", "bn": "ব্রাহ্মণবাড়িয়া", "divEn": "Chattogram", "divBn": "চট্টগ্রাম", "aliases": ["b.baria", "brahman baria", "ashuganj"]},
+    {"code": "cha", "en": "Chandpur", "bn": "চাঁদপুর", "divEn": "Chattogram", "divBn": "চট্টগ্রাম", "aliases": ["hajiganj", "matlab"]},
+    {"code": "fen", "en": "Feni", "bn": "ফেনী", "divEn": "Chattogram", "divBn": "চট্টগ্রাম", "aliases": ["mohipal", "chhagalnaiya"]},
+    {"code": "noa", "en": "Noakhali", "bn": "নোয়াখালী", "divEn": "Chattogram", "divBn": "চট্টগ্রাম", "aliases": ["maijdee", "maizdee", "chowmuhani"]},
+    {"code": "lak", "en": "Lakshmipur", "bn": "লক্ষ্মীপুর", "divEn": "Chattogram", "divBn": "চট্টগ্রাম", "aliases": ["laxmipur", "raipur"]},
+    {"code": "ran", "en": "Rangamati", "bn": "রাঙ্গামাটি", "divEn": "Chattogram", "divBn": "চট্টগ্রাম", "aliases": ["rangamati"]},
+    {"code": "ban", "en": "Bandarban", "bn": "বান্দরবান", "divEn": "Chattogram", "divBn": "চট্টগ্রাম", "aliases": ["bandarban"]},
+    {"code": "kha", "en": "Khagrachhari", "bn": "খাগড়াছড়ি", "divEn": "Chattogram", "divBn": "চট্টগ্রাম", "aliases": ["khagrachari"]},
+    {"code": "rjs", "en": "Rajshahi", "bn": "রাজশাহী", "divEn": "Rajshahi", "divBn": "রাজশাহী", "aliases": ["shaheb bazar"]},
+    {"code": "bog", "en": "Bogura", "bn": "বগুড়া", "divEn": "Rajshahi", "divBn": "রাজশাহী", "aliases": ["bogra", "satmatha"]},
+    {"code": "pab", "en": "Pabna", "bn": "পাবনা", "divEn": "Rajshahi", "divBn": "রাজশাহী", "aliases": ["ishwardi", "ishurdi"]},
+    {"code": "sir", "en": "Sirajganj", "bn": "সিরাজগঞ্জ", "divEn": "Rajshahi", "divBn": "রাজশাহী", "aliases": ["sirajgonj", "ullapara"]},
+    {"code": "nao", "en": "Naogaon", "bn": "নওগাঁ", "divEn": "Rajshahi", "divBn": "রাজশাহী", "aliases": ["naogaon"]},
+    {"code": "nat", "en": "Natore", "bn": "নাটোর", "divEn": "Rajshahi", "divBn": "রাজশাহী", "aliases": ["natore"]},
+    {"code": "chp", "en": "Chapainawabganj", "bn": "চাঁপাইনবাবগঞ্জ", "divEn": "Rajshahi", "divBn": "রাজশাহী", "aliases": ["chapai nawabganj", "nawabganj"]},
+    {"code": "joy", "en": "Joypurhat", "bn": "জয়পুরহাট", "divEn": "Rajshahi", "divBn": "রাজশাহী", "aliases": ["jaipurhat"]},
+    {"code": "khu", "en": "Khulna", "bn": "খুলনা", "divEn": "Khulna", "divBn": "খুলনা", "aliases": ["daulatpur", "khalishpur"]},
+    {"code": "jas", "en": "Jashore", "bn": "যশোর", "divEn": "Khulna", "divBn": "খুলনা", "aliases": ["jessore", "benapole"]},
+    {"code": "kus", "en": "Kushtia", "bn": "কুষ্টিয়া", "divEn": "Khulna", "divBn": "খুলনা", "aliases": ["bheramara"]},
+    {"code": "sat", "en": "Satkhira", "bn": "সাতক্ষীরা", "divEn": "Khulna", "divBn": "খুলনা", "aliases": ["satkhira"]},
+    {"code": "bag", "en": "Bagerhat", "bn": "বাগেরহাট", "divEn": "Khulna", "divBn": "খুলনা", "aliases": ["mongla"]},
+    {"code": "jhe", "en": "Jhenaidah", "bn": "ঝিনাইদহ", "divEn": "Khulna", "divBn": "খুলনা", "aliases": ["jhenidah"]},
+    {"code": "mag", "en": "Magura", "bn": "মাগুরা", "divEn": "Khulna", "divBn": "খুলনা", "aliases": ["magura"]},
+    {"code": "nrl", "en": "Narail", "bn": "নড়াইল", "divEn": "Khulna", "divBn": "খুলনা", "aliases": ["narail"]},
+    {"code": "chu", "en": "Chuadanga", "bn": "চুয়াডাঙ্গা", "divEn": "Khulna", "divBn": "খুলনা", "aliases": ["chuadanga"]},
+    {"code": "meh", "en": "Meherpur", "bn": "মেহেরপুর", "divEn": "Khulna", "divBn": "খুলনা", "aliases": ["meherpur"]},
+    {"code": "bar", "en": "Barishal", "bn": "বরিশাল", "divEn": "Barishal", "divBn": "বরিশাল", "aliases": ["barisal", "nathullabad"]},
+    {"code": "bho", "en": "Bhola", "bn": "ভোলা", "divEn": "Barishal", "divBn": "বরিশাল", "aliases": ["bhola"]},
+    {"code": "pat", "en": "Patuakhali", "bn": "পটুয়াখালী", "divEn": "Barishal", "divBn": "বরিশাল", "aliases": ["kuakata"]},
+    {"code": "pir", "en": "Pirojpur", "bn": "পিরোজপুর", "divEn": "Barishal", "divBn": "বরিশাল", "aliases": ["pirojpur"]},
+    {"code": "jhl", "en": "Jhalokathi", "bn": "ঝালকাঠি", "divEn": "Barishal", "divBn": "বরিশাল", "aliases": ["jhalokati"]},
+    {"code": "brg", "en": "Barguna", "bn": "বরগুনা", "divEn": "Barishal", "divBn": "বরিশাল", "aliases": ["barguna"]},
+    {"code": "syl", "en": "Sylhet", "bn": "সিলেট", "divEn": "Sylhet", "divBn": "সিলেট", "aliases": ["zindabazar", "amberkhana"]},
+    {"code": "mou", "en": "Moulvibazar", "bn": "মৌলভীবাজার", "divEn": "Sylhet", "divBn": "সিলেট", "aliases": ["moulovi bazar", "sreemangal"]},
+    {"code": "hab", "en": "Habiganj", "bn": "হবিগঞ্জ", "divEn": "Sylhet", "divBn": "সিলেট", "aliases": ["hobigonj"]},
+    {"code": "sun", "en": "Sunamganj", "bn": "সুনামগঞ্জ", "divEn": "Sylhet", "divBn": "সিলেট", "aliases": ["sunamgonj"]},
+    {"code": "rng", "en": "Rangpur", "bn": "রংপুর", "divEn": "Rangpur", "divBn": "রংপুর", "aliases": ["rangpur"]},
+    {"code": "din", "en": "Dinajpur", "bn": "দিনাজপুর", "divEn": "Rangpur", "divBn": "রংপুর", "aliases": ["dinajpur"]},
+    {"code": "gai", "en": "Gaibandha", "bn": "গাইবান্ধা", "divEn": "Rangpur", "divBn": "রংপুর", "aliases": ["gaibandha"]},
+    {"code": "kur", "en": "Kurigram", "bn": "কুড়িগ্রাম", "divEn": "Rangpur", "divBn": "রংপুর", "aliases": ["kurigram"]},
+    {"code": "lal", "en": "Lalmonirhat", "bn": "লালমনিরহাট", "divEn": "Rangpur", "divBn": "রংপুর", "aliases": ["lalmonirhat"]},
+    {"code": "nil", "en": "Nilphamari", "bn": "নীলফামারী", "divEn": "Rangpur", "divBn": "রংপুর", "aliases": ["saidpur"]},
+    {"code": "pan", "en": "Panchagarh", "bn": "পঞ্চগড়", "divEn": "Rangpur", "divBn": "রংপুর", "aliases": ["tetulia"]},
+    {"code": "tha", "en": "Thakurgaon", "bn": "ঠাকুরগাঁও", "divEn": "Rangpur", "divBn": "রংপুর", "aliases": ["thakurgaon"]},
+    {"code": "mym", "en": "Mymensingh", "bn": "ময়মনসিংহ", "divEn": "Mymensingh", "divBn": "ময়মনসিংহ", "aliases": ["charpara"]},
+    {"code": "jam", "en": "Jamalpur", "bn": "জামালপুর", "divEn": "Mymensingh", "divBn": "ময়মনসিংহ", "aliases": ["jamalpur"]},
+    {"code": "she", "en": "Sherpur", "bn": "শেরপুর", "divEn": "Mymensingh", "divBn": "ময়মনসিংহ", "aliases": ["sherpur"]},
+    {"code": "net", "en": "Netrokona", "bn": "নেত্রকোনা", "divEn": "Mymensingh", "divBn": "ময়মনসিংহ", "aliases": ["netrakona"]}
+  ],
+  "metroHubs": [
+    {"en": "Principal / Head Office", "bn": "প্রিন্সিপাল / প্রধান কার্যালয় শাখা", "dc": "dhk", "kind": "BRANCH"},
+    {"en": "Motijheel Corporate Branch", "bn": "মতিঝিল কর্পোরেট শাখা", "dc": "dhk", "kind": "BRANCH"},
+    {"en": "Dilkusha Corporate Branch", "bn": "দিলকুশা কর্পোরেট শাখা", "dc": "dhk", "kind": "BRANCH"},
+    {"en": "Gulshan Branch", "bn": "গুলশান শাখা", "dc": "dhk", "kind": "BRANCH"},
+    {"en": "Gulshan Circle 1 Branch", "bn": "গুলশান সার্কেল ১ শাখা", "dc": "dhk", "kind": "BRANCH"},
+    {"en": "Banani Branch", "bn": "বনানী শাখা", "dc": "dhk", "kind": "BRANCH"},
+    {"en": "Baridhara Branch", "bn": "বারিধারা শাখা", "dc": "dhk", "kind": "BRANCH"},
+    {"en": "Bashundhara R/A Branch", "bn": "বসুন্ধরা আবাসিক এলাকা শাখা", "dc": "dhk", "kind": "BRANCH"},
+    {"en": "Dhanmondi Branch", "bn": "ধানমন্ডি শাখা", "dc": "dhk", "kind": "BRANCH"},
+    {"en": "Satmasjid Road Branch", "bn": "সাতমসজিদ রোড শাখা", "dc": "dhk", "kind": "BRANCH"},
+    {"en": "Mohammadpur Branch", "bn": "মোহাম্মদপুর শাখা", "dc": "dhk", "kind": "BRANCH"},
+    {"en": "Mirpur Branch", "bn": "মিরপুর শাখা", "dc": "dhk", "kind": "BRANCH"},
+    {"en": "Mirpur 10 Branch", "bn": "মিরপুর ১০ শাখা", "dc": "dhk", "kind": "BRANCH"},
+    {"en": "Uttara Branch", "bn": "উত্তরা শাখা", "dc": "dhk", "kind": "BRANCH"},
+    {"en": "Uttara Sector 11 Branch", "bn": "উত্তরা সেক্টর ১১ শাখা", "dc": "dhk", "kind": "BRANCH"},
+    {"en": "Karwan Bazar Branch", "bn": "কারওয়ান বাজার শাখা", "dc": "dhk", "kind": "BRANCH"},
+    {"en": "Farmgate Branch", "bn": "ফার্মগেট শাখা", "dc": "dhk", "kind": "BRANCH"},
+    {"en": "Panthapath Branch", "bn": "পান্থপথ শাখা", "dc": "dhk", "kind": "BRANCH"},
+    {"en": "Tejgaon Industrial Area Branch", "bn": "তেজগাঁও শিল্পাঞ্চল শাখা", "dc": "dhk", "kind": "BRANCH"},
+    {"en": "Rampura Branch", "bn": "রামপুরা শাখা", "dc": "dhk", "kind": "BRANCH"},
+    {"en": "Badda Branch", "bn": "বাড্ডা শাখা", "dc": "dhk", "kind": "BRANCH"},
+    {"en": "Malibagh Branch", "bn": "মালিবাগ শাখা", "dc": "dhk", "kind": "BRANCH"},
+    {"en": "Jatrabari Branch", "bn": "যাত্রাবাড়ী শাখা", "dc": "dhk", "kind": "BRANCH"},
+    {"en": "Wari Branch", "bn": "ওয়ারী শাখা", "dc": "dhk", "kind": "BRANCH"},
+    {"en": "Nawabpur Road Branch", "bn": "নবাবপুর রোড শাখা", "dc": "dhk", "kind": "BRANCH"},
+    {"en": "Savar Branch", "bn": "সাভার শাখা", "dc": "dhk", "kind": "BRANCH"},
+    {"en": "Ashulia Branch", "bn": "আশুলিয়া শাখা", "dc": "dhk", "kind": "BRANCH"},
+    {"en": "Keraniganj Branch", "bn": "কেরানীগঞ্জ শাখা", "dc": "dhk", "kind": "BRANCH"},
+    {"en": "Tongi Branch", "bn": "টঙ্গী শাখা", "dc": "gaz", "kind": "BRANCH"},
+    {"en": "Chashara Branch", "bn": "চাষাড়া শাখা", "dc": "nar", "kind": "BRANCH"},
+    {"en": "Agrabad Branch", "bn": "আগ্রাবাদ শাখা", "dc": "ctg", "kind": "BRANCH"},
+    {"en": "Nasirabad / GEC Branch", "bn": "নাসিরাবাদ / জিইসি শাখা", "dc": "ctg", "kind": "BRANCH"},
+    {"en": "Khatunganj Branch", "bn": "খাতুনগঞ্জ শাখা", "dc": "ctg", "kind": "BRANCH"},
+    {"en": "Jubilee Road Branch", "bn": "জুবিলী রোড শাখা", "dc": "ctg", "kind": "BRANCH"},
+    {"en": "Muradpur Branch", "bn": "মুরাদপুর শাখা", "dc": "ctg", "kind": "BRANCH"},
+    {"en": "Halishahar Branch", "bn": "হালিশহর শাখা", "dc": "ctg", "kind": "BRANCH"},
+    {"en": "Sylhet Zindabazar Branch", "bn": "সিলেট জিন্দাবাজার শাখা", "dc": "syl", "kind": "BRANCH"},
+    {"en": "Sylhet Amberkhana Branch", "bn": "সিলেট আম্বরখানা শাখা", "dc": "syl", "kind": "BRANCH"}
+  ],
+  "foreignHubs": [
+    {"en": "Gulshan Corporate Branch", "bn": "গুলশান কর্পোরেট শাখা", "dc": "dhk", "kind": "BRANCH"},
+    {"en": "Motijheel Branch", "bn": "মতিঝিল শাখা", "dc": "dhk", "kind": "BRANCH"},
+    {"en": "Dhanmondi Branch", "bn": "ধানমন্ডি শাখা", "dc": "dhk", "kind": "BRANCH"},
+    {"en": "Uttara Branch", "bn": "উত্তরা শাখা", "dc": "dhk", "kind": "BRANCH"},
+    {"en": "Banani Branch", "bn": "বনানী শাখা", "dc": "dhk", "kind": "BRANCH"},
+    {"en": "Agrabad Branch", "bn": "আগ্রাবাদ শাখা", "dc": "ctg", "kind": "BRANCH"},
+    {"en": "Sylhet Branch", "bn": "সিলেট শাখা", "dc": "syl", "kind": "BRANCH"}
+  ],
+  "uposhakhaHubs": [
+    {"en": "Mirpur 10 Uposhakha", "bn": "মিরপুর ১০ উপশাখা", "dc": "dhk", "kind": "SUB_BRANCH"},
+    {"en": "Mirpur 11 Uposhakha", "bn": "মিরপুর ১১ উপশাখা", "dc": "dhk", "kind": "SUB_BRANCH"},
+    {"en": "Pallabi Uposhakha", "bn": "পল্লবী উপশাখা", "dc": "dhk", "kind": "SUB_BRANCH"},
+    {"en": "Uttara Sector 11 Uposhakha", "bn": "উত্তরা সেক্টর ১১ উপশাখা", "dc": "dhk", "kind": "SUB_BRANCH"},
+    {"en": "Uttara Azampur Uposhakha", "bn": "উত্তরা আজমপুর উপশাখা", "dc": "dhk", "kind": "SUB_BRANCH"},
+    {"en": "Bashundhara R/A Uposhakha", "bn": "বসুন্ধরা আবাসিক উপশাখা", "dc": "dhk", "kind": "SUB_BRANCH"},
+    {"en": "Aftabnagar Uposhakha", "bn": "আফতাবনগর উপশাখা", "dc": "dhk", "kind": "SUB_BRANCH"},
+    {"en": "Banasree Uposhakha", "bn": "বনশ্রী উপশাখা", "dc": "dhk", "kind": "SUB_BRANCH"},
+    {"en": "Khilgaon Taltola Uposhakha", "bn": "খিলগাঁও তালতলা উপশাখা", "dc": "dhk", "kind": "SUB_BRANCH"},
+    {"en": "Dhanmondi 27 Uposhakha", "bn": "ধানমন্ডি ২৭ উপশাখা", "dc": "dhk", "kind": "SUB_BRANCH"},
+    {"en": "Bosila Uposhakha", "bn": "বসিলা উপশাখা", "dc": "dhk", "kind": "SUB_BRANCH"},
+    {"en": "Jatrabari Donia Uposhakha", "bn": "যাত্রাবাড়ী দনিয়া উপশাখা", "dc": "dhk", "kind": "SUB_BRANCH"},
+    {"en": "Demra Staff Quarter Uposhakha", "bn": "ডেমরা স্টাফ কোয়ার্টার উপশাখা", "dc": "dhk", "kind": "SUB_BRANCH"},
+    {"en": "Hemayetpur Uposhakha", "bn": "হেমায়েতপুর উপশাখা", "dc": "dhk", "kind": "SUB_BRANCH"},
+    {"en": "Baipayl Ashulia Uposhakha", "bn": "বাইপাইল আশুলিয়া উপশাখা", "dc": "dhk", "kind": "SUB_BRANCH"},
+    {"en": "Zinzira Keraniganj Uposhakha", "bn": "জিঞ্জিরা কেরানীগঞ্জ উপশাখা", "dc": "dhk", "kind": "SUB_BRANCH"},
+    {"en": "Tongi College Gate Uposhakha", "bn": "টঙ্গী কলেজ গেট উপশাখা", "dc": "gaz", "kind": "SUB_BRANCH"},
+    {"en": "Gazipur Chowrasta Uposhakha", "bn": "গাজীপুর চৌরাস্তা উপশাখা", "dc": "gaz", "kind": "SUB_BRANCH"},
+    {"en": "Konabari Uposhakha", "bn": "কোনাবাড়ী উপশাখা", "dc": "gaz", "kind": "SUB_BRANCH"},
+    {"en": "Signboard Uposhakha", "bn": "সাইনবোর্ড উপশাখা", "dc": "nar", "kind": "SUB_BRANCH"},
+    {"en": "Fatullah Uposhakha", "bn": "ফতুল্লা উপশাখা", "dc": "nar", "kind": "SUB_BRANCH"},
+    {"en": "Siddhirganj Uposhakha", "bn": "সিদ্ধিরগঞ্জ উপশাখা", "dc": "nar", "kind": "SUB_BRANCH"},
+    {"en": "Madhabdi Uposhakha", "bn": "মাধবদী উপশাখা", "dc": "nrs", "kind": "SUB_BRANCH"},
+    {"en": "Elenga Uposhakha", "bn": "এলেঙ্গা উপশাখা", "dc": "tan", "kind": "SUB_BRANCH"},
+    {"en": "Bhairab Uposhakha", "bn": "ভৈরব উপশাখা", "dc": "kis", "kind": "SUB_BRANCH"},
+    {"en": "Bhanga Uposhakha", "bn": "ভাঙ্গা উপশাখা", "dc": "far", "kind": "SUB_BRANCH"},
+    {"en": "Halishahar A-Block Uposhakha", "bn": "হালিশহর এ-ব্লক উপশাখা", "dc": "ctg", "kind": "SUB_BRANCH"},
+    {"en": "Oxygen More Uposhakha", "bn": "অক্সিজেন মোড় উপশাখা", "dc": "ctg", "kind": "SUB_BRANCH"},
+    {"en": "Bahaddarhat Uposhakha", "bn": "বহদ্দারহাট উপশাখা", "dc": "ctg", "kind": "SUB_BRANCH"},
+    {"en": "Patenga Uposhakha", "bn": "পতেঙ্গা উপশাখা", "dc": "ctg", "kind": "SUB_BRANCH"},
+    {"en": "Kalatoli Uposhakha", "bn": "কলাতলী উপশাখা", "dc": "cox", "kind": "SUB_BRANCH"},
+    {"en": "Kandirpar Uposhakha", "bn": "কান্দিরপাড় উপশাখা", "dc": "cum", "kind": "SUB_BRANCH"},
+    {"en": "Mohipal Feni Uposhakha", "bn": "মহিপাল ফেনী উপশাখা", "dc": "fen", "kind": "SUB_BRANCH"},
+    {"en": "Chowmuhani Uposhakha", "bn": "চৌমুহনী উপশাখা", "dc": "noa", "kind": "SUB_BRANCH"},
+    {"en": "Ashuganj Uposhakha", "bn": "আশুগঞ্জ উপশাখা", "dc": "bra", "kind": "SUB_BRANCH"},
+    {"en": "Hajiganj Uposhakha", "bn": "হাজীগঞ্জ উপশাখা", "dc": "cha", "kind": "SUB_BRANCH"},
+    {"en": "Shibganj Uposhakha", "bn": "শিবগঞ্জ উপশাখা", "dc": "syl", "kind": "SUB_BRANCH"},
+    {"en": "Akhalia Uposhakha", "bn": "আখালিয়া উপশাখা", "dc": "syl", "kind": "SUB_BRANCH"},
+    {"en": "Shaheb Bazar Uposhakha", "bn": "সাহেব বাজার উপশাখা", "dc": "rjs", "kind": "SUB_BRANCH"},
+    {"en": "Satmatha Bogura Uposhakha", "bn": "সাতমাথা বগুড়া উপশাখা", "dc": "bog", "kind": "SUB_BRANCH"},
+    {"en": "Ishwardi Uposhakha", "bn": "ঈশ্বরদী উপশাখা", "dc": "pab", "kind": "SUB_BRANCH"},
+    {"en": "Daulatpur Khulna Uposhakha", "bn": "দৌলতপুর খুলনা উপশাখা", "dc": "khu", "kind": "SUB_BRANCH"},
+    {"en": "Benapole Uposhakha", "bn": "বেনাপোল উপশাখা", "dc": "jas", "kind": "SUB_BRANCH"},
+    {"en": "Nathullabad Uposhakha", "bn": "নথুল্লাবাদ উপশাখা", "dc": "bar", "kind": "SUB_BRANCH"},
+    {"en": "Jahaj Company More Uposhakha", "bn": "জাহাজ কোম্পানি মোড় উপশাখা", "dc": "rng", "kind": "SUB_BRANCH"},
+    {"en": "Charpara Mymensingh Uposhakha", "bn": "চরপাড়া ময়মনসিংহ উপশাখা", "dc": "mym", "kind": "SUB_BRANCH"}
+  ],
+  "islamicWindows": [
+    {"en": "Motijheel Islamic Banking Window", "bn": "মতিঝিল ইসলামী ব্যাংকিং উইন্ডো", "dc": "dhk", "kind": "ISLAMIC_WINDOW"},
+    {"en": "Gulshan Islamic Banking Window", "bn": "গুলশান ইসলামী ব্যাংকিং উইন্ডো", "dc": "dhk", "kind": "ISLAMIC_WINDOW"},
+    {"en": "Mirpur Islamic Banking Window", "bn": "মিরপুর ইসলামী ব্যাংকিং উইন্ডো", "dc": "dhk", "kind": "ISLAMIC_WINDOW"},
+    {"en": "Agrabad Islamic Banking Window", "bn": "আগ্রাবাদ ইসলামী ব্যাংকিং উইন্ডো", "dc": "ctg", "kind": "ISLAMIC_WINDOW"},
+    {"en": "Sylhet Islamic Banking Window", "bn": "সিলেট ইসলামী ব্যাংকিং উইন্ডো", "dc": "syl", "kind": "ISLAMIC_WINDOW"}
+  ],
+  "banks": [
+    {
+      "id": "sonali", "en": "Sonali Bank PLC", "bn": "সোনালী ব্যাংক পিএলসি", "cat": "STATE_COMMERCIAL", "prefix": "200",
+      "aliases": ["Sonali", "Sonali Bank", "সোনালী"], "tier": "ALL_64", "uposhakha": true, "islamic": true,
+      "explicit": [
+        {"en": "Local Office Branch", "bn": "লোকাল অফিস শাখা", "dc": "dhk", "kind": "BRANCH", "routing": "200273882"},
+        {"en": "Gulshan Corporate Branch", "bn": "গুলশান কর্পোরেট শাখা", "dc": "dhk", "kind": "BRANCH", "routing": "200261722"},
+        {"en": "Agrabad Corporate Branch", "bn": "আগ্রাবাদ কর্পোরেট শাখা", "dc": "ctg", "kind": "BRANCH", "routing": "200150163"}
+      ]
+    },
+    {
+      "id": "janata", "en": "Janata Bank PLC", "bn": "জনতা ব্যাংক পিএলসি", "cat": "STATE_COMMERCIAL", "prefix": "135",
+      "aliases": ["Janata", "Janata Bank", "জনতা"], "tier": "ALL_64", "uposhakha": true, "islamic": false,
+      "explicit": [
+        {"en": "Local Office Branch", "bn": "লোকাল অফিস শাখা", "dc": "dhk", "kind": "BRANCH", "routing": "135273881"}
+      ]
+    },
+    {
+      "id": "agrani", "en": "Agrani Bank PLC", "bn": "অগ্রণী ব্যাংক পিএলসি", "cat": "STATE_COMMERCIAL", "prefix": "010",
+      "aliases": ["Agrani", "Agrani Bank", "অগ্রণী"], "tier": "ALL_64", "uposhakha": true, "islamic": true,
+      "explicit": [
+        {"en": "Gulshan Corporate Branch", "bn": "গুলশান কর্পোরেট শাখা", "dc": "dhk", "kind": "BRANCH", "routing": "010261721"}
+      ]
+    },
+    {
+      "id": "rupali", "en": "Rupali Bank PLC", "bn": "রূপালী ব্যাংক পিএলসি", "cat": "STATE_COMMERCIAL", "prefix": "185",
+      "aliases": ["Rupali", "Rupali Bank", "রূপালী"], "tier": "ALL_64", "uposhakha": true, "islamic": false,
+      "explicit": [
+        {"en": "Local Office Branch", "bn": "লোকাল অফিস শাখা", "dc": "dhk", "kind": "BRANCH", "routing": "185273886"}
+      ]
+    },
+    {"id": "bdbl", "en": "Bangladesh Development Bank PLC", "bn": "বাংলাদেশ ডেভেলপমেন্ট ব্যাংক পিএলসি (বিডিবিএল)", "cat": "STATE_COMMERCIAL", "prefix": "030", "aliases": ["BDBL", "Bangladesh Development Bank", "বিডিবিএল"], "tier": "ALL_64", "uposhakha": false, "islamic": false, "explicit": []},
+    {"id": "basic", "en": "BASIC Bank PLC", "bn": "বেসিক ব্যাংক পিএলসি", "cat": "STATE_COMMERCIAL", "prefix": "055", "aliases": ["BASIC", "Basic Bank", "বেসিক"], "tier": "ALL_64", "uposhakha": true, "islamic": false, "explicit": []},
+    {"id": "krishi", "en": "Bangladesh Krishi Bank", "bn": "বাংলাদেশ কৃষি ব্যাংক", "cat": "SPECIALIZED", "prefix": "035", "aliases": ["BKB", "Krishi Bank", "কৃষি ব্যাংক"], "tier": "ALL_64", "uposhakha": true, "islamic": false, "explicit": []},
+    {
+      "id": "rakub", "en": "Rajshahi Krishi Unnayan Bank", "bn": "রাজশাহী কৃষি উন্নয়ন ব্যাংক (রাকাব)", "cat": "SPECIALIZED", "prefix": "",
+      "aliases": ["RAKUB", "রাকাব"], "tier": "RAJSHAHI_RANGPUR", "uposhakha": false, "islamic": false,
+      "explicit": [
+        {"en": "Head Office / Principal Branch", "bn": "প্রধান কার্যালয় শাখা", "dc": "rjs", "kind": "BRANCH", "routing": ""},
+        {"en": "Rajshahi Local Office", "bn": "রাজশাহী লোকাল অফিস", "dc": "rjs", "kind": "BRANCH", "routing": ""},
+        {"en": "Bogura Corporate Branch", "bn": "বগুড়া কর্পোরেট শাখা", "dc": "bog", "kind": "BRANCH", "routing": ""},
+        {"en": "Rangpur Corporate Branch", "bn": "রংপুর কর্পোরেট শাখা", "dc": "rng", "kind": "BRANCH", "routing": ""},
+        {"en": "Dhaka Branch", "bn": "ঢাকা শাখা", "dc": "dhk", "kind": "BRANCH", "routing": ""}
+      ]
+    },
+    {"id": "pkb", "en": "Probashi Kollyan Bank", "bn": "প্রবাসী কল্যাণ ব্যাংক", "cat": "SPECIALIZED", "prefix": "", "aliases": ["PKB", "Probashi Kallyan", "প্রবাসী কল্যাণ"], "tier": "ALL_64", "uposhakha": false, "islamic": false, "explicit": []},
+    {
+      "id": "brac", "en": "BRAC Bank PLC", "bn": "ব্র্যাক ব্যাংক পিএলসি", "cat": "PRIVATE_CONVENTIONAL", "prefix": "060",
+      "aliases": ["BRAC", "BRAC Bank", "ব্র্যাক"], "tier": "ALL_64", "uposhakha": true, "islamic": false,
+      "explicit": [
+        {"en": "Gulshan Branch", "bn": "গুলশান শাখা", "dc": "dhk", "kind": "BRANCH", "routing": "060261726"},
+        {"en": "Agrabad Branch", "bn": "আগ্রাবাদ শাখা", "dc": "ctg", "kind": "BRANCH", "routing": "060150132"}
+      ]
+    },
+    {
+      "id": "dbbl", "en": "Dutch-Bangla Bank PLC", "bn": "ডাচ-বাংলা ব্যাংক পিএলসি (ডিবিবিএল)", "cat": "PRIVATE_CONVENTIONAL", "prefix": "090",
+      "aliases": ["DBBL", "Dutch Bangla", "Dutch-Bangla", "ডাচ বাংলা", "ডাচ-বাংলা"], "tier": "ALL_64", "uposhakha": true, "islamic": false,
+      "explicit": [
+        {"en": "Local Office Branch", "bn": "লোকাল অফিস শাখা", "dc": "dhk", "kind": "BRANCH", "routing": "090273889"}
+      ]
+    },
+    {
+      "id": "city", "en": "The City Bank PLC", "bn": "দি সিটি ব্যাংক পিএলসি", "cat": "PRIVATE_CONVENTIONAL", "prefix": "225",
+      "aliases": ["City Bank", "City", "সিটি ব্যাংক"], "tier": "ALL_64", "uposhakha": true, "islamic": true,
+      "explicit": [
+        {"en": "Gulshan Branch", "bn": "গুলশান শাখা", "dc": "dhk", "kind": "BRANCH", "routing": "225261729"}
+      ]
+    },
+    {
+      "id": "ebl", "en": "Eastern Bank PLC", "bn": "ইস্টার্ন ব্যাংক পিএলসি (ইবিএল)", "cat": "PRIVATE_CONVENTIONAL", "prefix": "095",
+      "aliases": ["EBL", "Eastern Bank", "ইস্টার্ন"], "tier": "ALL_64", "uposhakha": true, "islamic": false,
+      "explicit": [
+        {"en": "Gulshan Branch", "bn": "গুলশান শাখা", "dc": "dhk", "kind": "BRANCH", "routing": "095261720"},
+        {"en": "Gulshan Avenue Branch", "bn": "গুলশান এভিনিউ শাখা", "dc": "dhk", "kind": "BRANCH", "routing": "095261733"}
+      ]
+    },
+    {
+      "id": "prime", "en": "Prime Bank PLC", "bn": "প্রাইম ব্যাংক পিএলসি", "cat": "PRIVATE_CONVENTIONAL", "prefix": "170",
+      "aliases": ["Prime", "Prime Bank", "প্রাইম"], "tier": "ALL_64", "uposhakha": true, "islamic": true,
+      "explicit": [
+        {"en": "Gulshan Branch", "bn": "গুলশান শাখা", "dc": "dhk", "kind": "BRANCH", "routing": "170261724"}
+      ]
+    },
+    {
+      "id": "pubali", "en": "Pubali Bank PLC", "bn": "পূবালী ব্যাংক পিএলসি", "cat": "PRIVATE_CONVENTIONAL", "prefix": "175",
+      "aliases": ["Pubali", "Pubali Bank", "পূবালী"], "tier": "ALL_64", "uposhakha": true, "islamic": true,
+      "explicit": [
+        {"en": "Gulshan Circle 1 Branch", "bn": "গুলশান সার্কেল ১ শাখা", "dc": "dhk", "kind": "BRANCH", "routing": "175261758"},
+        {"en": "Gulshan Corporate Branch", "bn": "গুলশান কর্পোরেট শাখা", "dc": "dhk", "kind": "BRANCH", "routing": "175261840"}
+      ]
+    },
+    {"id": "ab", "en": "AB Bank PLC", "bn": "এবি ব্যাংক পিএলসি", "cat": "PRIVATE_CONVENTIONAL", "prefix": "020", "aliases": ["AB", "AB Bank", "ABBL", "এবি ব্যাংক"], "tier": "ALL_64", "uposhakha": true, "islamic": true, "explicit": []},
+    {"id": "bank_asia", "en": "Bank Asia PLC", "bn": "ব্যাংক এশিয়া পিএলসি", "cat": "PRIVATE_CONVENTIONAL", "prefix": "070", "aliases": ["Bank Asia", "ব্যাংক এশিয়া"], "tier": "ALL_64", "uposhakha": true, "islamic": true, "explicit": []},
+    {"id": "bcb", "en": "Bangladesh Commerce Bank Limited", "bn": "বাংলাদেশ কমার্স ব্যাংক লিমিটেড", "cat": "PRIVATE_CONVENTIONAL", "prefix": "065", "aliases": ["BCB", "Commerce Bank", "কমার্স ব্যাংক"], "tier": "ALL_64", "uposhakha": true, "islamic": false, "explicit": []},
+    {"id": "bengal", "en": "Bengal Commercial Bank PLC", "bn": "বেঙ্গল কমার্শিয়াল ব্যাংক পিএলসি", "cat": "PRIVATE_CONVENTIONAL", "prefix": "", "aliases": ["BGCB", "Bengal Bank", "বেঙ্গল"], "tier": "ALL_64", "uposhakha": true, "islamic": false, "explicit": []},
+    {"id": "citizens", "en": "Citizens Bank PLC", "bn": "সিটিজেনস ব্যাংক পিএলসি", "cat": "PRIVATE_CONVENTIONAL", "prefix": "", "aliases": ["Citizens", "সিটিজেনস"], "tier": "METRO_HUBS", "uposhakha": true, "islamic": false, "explicit": []},
+    {"id": "community", "en": "Community Bank Bangladesh PLC", "bn": "কমিউনিটি ব্যাংক বাংলাদেশ পিএলসি", "cat": "PRIVATE_CONVENTIONAL", "prefix": "", "aliases": ["Community Bank", "CBBL", "কমিউনিটি"], "tier": "ALL_64", "uposhakha": true, "islamic": false, "explicit": []},
+    {"id": "dhaka", "en": "Dhaka Bank PLC", "bn": "ঢাকা ব্যাংক পিএলসি", "cat": "PRIVATE_CONVENTIONAL", "prefix": "085", "aliases": ["Dhaka Bank", "DBL", "ঢাকা ব্যাংক"], "tier": "ALL_64", "uposhakha": true, "islamic": true, "explicit": []},
+    {"id": "ific", "en": "IFIC Bank PLC", "bn": "আইএফআইসি ব্যাংক পিএলসি", "cat": "PRIVATE_CONVENTIONAL", "prefix": "120", "aliases": ["IFIC", "আইএফআইসি"], "tier": "ALL_64", "uposhakha": true, "islamic": false, "explicit": []},
+    {"id": "jamuna", "en": "Jamuna Bank PLC", "bn": "যমুনা ব্যাংক পিএলসি", "cat": "PRIVATE_CONVENTIONAL", "prefix": "130", "aliases": ["Jamuna", "JBL", "যমুনা"], "tier": "ALL_64", "uposhakha": true, "islamic": true, "explicit": []},
+    {"id": "meghna", "en": "Meghna Bank PLC", "bn": "মেঘনা ব্যাংক পিএলসি", "cat": "PRIVATE_CONVENTIONAL", "prefix": "", "aliases": ["Meghna", "MGBL", "মেঘনা"], "tier": "ALL_64", "uposhakha": true, "islamic": false, "explicit": []},
+    {"id": "mercantile", "en": "Mercantile Bank PLC", "bn": "মার্কেন্টাইল ব্যাংক পিএলসি", "cat": "PRIVATE_CONVENTIONAL", "prefix": "140", "aliases": ["Mercantile", "MBL", "মার্কেন্টাইল"], "tier": "ALL_64", "uposhakha": true, "islamic": true, "explicit": []},
+    {"id": "midland", "en": "Midland Bank Limited", "bn": "মিডল্যান্ড ব্যাংক লিমিটেড", "cat": "PRIVATE_CONVENTIONAL", "prefix": "", "aliases": ["Midland", "MDB", "মিডল্যান্ড"], "tier": "ALL_64", "uposhakha": true, "islamic": true, "explicit": []},
+    {"id": "modhumoti", "en": "Modhumoti Bank Limited", "bn": "মধুমতি ব্যাংক লিমিটেড", "cat": "PRIVATE_CONVENTIONAL", "prefix": "", "aliases": ["Modhumoti", "মধুমতি"], "tier": "ALL_64", "uposhakha": true, "islamic": false, "explicit": []},
+    {"id": "mtb", "en": "Mutual Trust Bank PLC", "bn": "মিউচুয়াল ট্রাস্ট ব্যাংক পিএলসি (এমটিবি)", "cat": "PRIVATE_CONVENTIONAL", "prefix": "145", "aliases": ["MTB", "Mutual Trust", "এমটিবি", "মিউচুয়াল ট্রাস্ট"], "tier": "ALL_64", "uposhakha": true, "islamic": true, "explicit": []},
+    {"id": "nbl", "en": "National Bank Limited", "bn": "ন্যাশনাল ব্যাংক লিমিটেড", "cat": "PRIVATE_CONVENTIONAL", "prefix": "150", "aliases": ["NBL", "National Bank", "ন্যাশনাল"], "tier": "ALL_64", "uposhakha": true, "islamic": false, "explicit": []},
+    {"id": "ncc", "en": "National Credit & Commerce Bank PLC", "bn": "এনসিসি ব্যাংক পিএলসি", "cat": "PRIVATE_CONVENTIONAL", "prefix": "150", "aliases": ["NCC", "NCC Bank", "এনসিসি"], "tier": "ALL_64", "uposhakha": true, "islamic": true, "explicit": []},
+    {"id": "nrb", "en": "NRB Bank PLC", "bn": "এনআরবি ব্যাংক পিএলসি", "cat": "PRIVATE_CONVENTIONAL", "prefix": "155", "aliases": ["NRB", "NRB Bank", "এনআরবি"], "tier": "ALL_64", "uposhakha": true, "islamic": true, "explicit": []},
+    {"id": "nrbc", "en": "NRB Commercial Bank PLC", "bn": "এনআরবিসি ব্যাংক পিএলসি", "cat": "PRIVATE_CONVENTIONAL", "prefix": "260", "aliases": ["NRBC", "NRB Commercial", "এনআরবিসি"], "tier": "ALL_64", "uposhakha": true, "islamic": true, "explicit": []},
+    {"id": "one", "en": "ONE Bank PLC", "bn": "ওয়ান ব্যাংক পিএলসি", "cat": "PRIVATE_CONVENTIONAL", "prefix": "165", "aliases": ["ONE", "One Bank", "OBL", "ওয়ান ব্যাংক"], "tier": "ALL_64", "uposhakha": true, "islamic": true, "explicit": []},
+    {"id": "padma", "en": "Padma Bank PLC", "bn": "পদ্মা ব্যাংক পিএলসি", "cat": "PRIVATE_CONVENTIONAL", "prefix": "", "aliases": ["Padma", "Farmers Bank", "পদ্মা"], "tier": "ALL_64", "uposhakha": true, "islamic": false, "explicit": []},
+    {"id": "premier", "en": "The Premier Bank PLC", "bn": "দি প্রিমিয়ার ব্যাংক পিএলসি", "cat": "PRIVATE_CONVENTIONAL", "prefix": "180", "aliases": ["Premier", "Premier Bank", "প্রিমিয়ার"], "tier": "ALL_64", "uposhakha": true, "islamic": true, "explicit": []},
+    {"id": "sbac", "en": "South Bangla Agriculture and Commerce Bank PLC", "bn": "এসবিএসি ব্যাংক পিএলসি", "cat": "PRIVATE_CONVENTIONAL", "prefix": "270", "aliases": ["SBAC", "South Bangla", "এসবিএসি"], "tier": "ALL_64", "uposhakha": true, "islamic": true, "explicit": []},
+    {"id": "southeast", "en": "Southeast Bank PLC", "bn": "সাউথইস্ট ব্যাংক পিএলসি", "cat": "PRIVATE_CONVENTIONAL", "prefix": "205", "aliases": ["Southeast", "SEBL", "সাউথইস্ট"], "tier": "ALL_64", "uposhakha": true, "islamic": true, "explicit": []},
+    {"id": "shimanto", "en": "Shimanto Bank Limited", "bn": "সীমান্ত ব্যাংক লিমিটেড", "cat": "PRIVATE_CONVENTIONAL", "prefix": "", "aliases": ["Shimanto", "সীমান্ত"], "tier": "ALL_64", "uposhakha": true, "islamic": false, "explicit": []},
+    {"id": "trust", "en": "Trust Bank PLC", "bn": "ট্রাস্ট ব্যাংক পিএলসি", "cat": "PRIVATE_CONVENTIONAL", "prefix": "240", "aliases": ["Trust", "TBL", "ট্রাস্ট"], "tier": "ALL_64", "uposhakha": true, "islamic": true, "explicit": []},
+    {"id": "ucb", "en": "United Commercial Bank PLC", "bn": "ইউনাইটেড কমার্শিয়াল ব্যাংক পিএলসি (ইউসিবি)", "cat": "PRIVATE_CONVENTIONAL", "prefix": "245", "aliases": ["UCB", "UCBL", "United Commercial", "ইউসিবি"], "tier": "ALL_64", "uposhakha": true, "islamic": true, "explicit": []},
+    {"id": "uttara", "en": "Uttara Bank PLC", "bn": "উত্তরা ব্যাংক পিএলসি", "cat": "PRIVATE_CONVENTIONAL", "prefix": "250", "aliases": ["Uttara", "Uttara Bank", "উত্তরা ব্যাংক"], "tier": "ALL_64", "uposhakha": true, "islamic": false, "explicit": []},
+    {
+      "id": "ibbl", "en": "Islami Bank Bangladesh PLC", "bn": "ইসলামী ব্যাংক বাংলাদেশ পিএলসি", "cat": "PRIVATE_ISLAMIC", "prefix": "125",
+      "aliases": ["IBBL", "Islami Bank", "ইসলামী ব্যাংক"], "tier": "ALL_64", "uposhakha": true, "islamic": false,
+      "explicit": [
+        {"en": "Local Office Branch", "bn": "লোকাল অফিস শাখা", "dc": "dhk", "kind": "BRANCH", "routing": "125273888"}
+      ]
+    },
+    {"id": "al_arafah", "en": "Al-Arafah Islami Bank PLC", "bn": "আল-আরাফাহ্ ইসলামী ব্যাংক পিএলসি", "cat": "PRIVATE_ISLAMIC", "prefix": "015", "aliases": ["AIBL", "Al-Arafah", "Al Arafah", "আল-আরাফাহ"], "tier": "ALL_64", "uposhakha": true, "islamic": false, "explicit": []},
+    {"id": "exim", "en": "Export Import Bank of Bangladesh PLC (EXIM)", "bn": "এক্সিম ব্যাংক পিএলসি", "cat": "PRIVATE_ISLAMIC", "prefix": "100", "aliases": ["EXIM", "Exim Bank", "এক্সিম"], "tier": "ALL_64", "uposhakha": true, "islamic": false, "explicit": []},
+    {"id": "fsibl", "en": "First Security Islami Bank PLC", "bn": "ফার্স্ট সিকিউরিটি ইসলামী ব্যাংক পিএলসি", "cat": "PRIVATE_ISLAMIC", "prefix": "105", "aliases": ["FSIBL", "First Security", "ফার্স্ট সিকিউরিটি"], "tier": "ALL_64", "uposhakha": true, "islamic": false, "explicit": []},
+    {"id": "global_islami", "en": "Global Islami Bank PLC", "bn": "গ্লোবাল ইসলামী ব্যাংক পিএলসি", "cat": "PRIVATE_ISLAMIC", "prefix": "300", "aliases": ["GIB", "Global Islami", "NRB Global", "গ্লোবাল ইসলামী"], "tier": "ALL_64", "uposhakha": true, "islamic": false, "explicit": []},
+    {"id": "icb_islamic", "en": "ICB Islamic Bank Limited", "bn": "আইসিবি ইসলামিক ব্যাংক লিমিটেড", "cat": "PRIVATE_ISLAMIC", "prefix": "", "aliases": ["ICB Islamic", "আইসিবি ইসলামিক"], "tier": "METRO_HUBS", "uposhakha": false, "islamic": false, "explicit": []},
+    {
+      "id": "shahjalal", "en": "Shahjalal Islami Bank PLC", "bn": "শাহ্‌জালাল ইসলামী ব্যাংক পিএলসি", "cat": "PRIVATE_ISLAMIC", "prefix": "190",
+      "aliases": ["SJIBL", "Shahjalal", "শাহজালাল", "শাহ্‌জালাল"], "tier": "ALL_64", "uposhakha": true, "islamic": false,
+      "explicit": [
+        {"en": "Agrabad Branch", "bn": "আগ্রাবাদ শাখা", "dc": "ctg", "kind": "BRANCH", "routing": "190150136"}
+      ]
+    },
+    {"id": "sibl", "en": "Social Islami Bank PLC", "bn": "সোশ্যাল ইসলামী ব্যাংক পিএলসি (এসআইবিএল)", "cat": "PRIVATE_ISLAMIC", "prefix": "195", "aliases": ["SIBL", "Social Islami", "সোশ্যাল ইসলামী"], "tier": "ALL_64", "uposhakha": true, "islamic": false, "explicit": []},
+    {"id": "standard", "en": "Standard Bank PLC", "bn": "স্ট্যান্ডার্ড ব্যাংক পিএলসি", "cat": "PRIVATE_ISLAMIC", "prefix": "210", "aliases": ["SBL", "Standard Bank", "স্ট্যান্ডার্ড ব্যাংক"], "tier": "ALL_64", "uposhakha": true, "islamic": false, "explicit": []},
+    {"id": "union", "en": "Union Bank PLC", "bn": "ইউনিয়ন ব্যাংক পিএলসি", "cat": "PRIVATE_ISLAMIC", "prefix": "265", "aliases": ["Union", "Union Bank", "ইউনিয়ন ব্যাংক"], "tier": "ALL_64", "uposhakha": true, "islamic": false, "explicit": []},
+    {"id": "scb", "en": "Standard Chartered Bank", "bn": "স্ট্যান্ডার্ড চার্টার্ড ব্যাংক (এসসিবি)", "cat": "FOREIGN", "prefix": "215", "aliases": ["SCB", "Standard Chartered", "স্ট্যান্ডার্ড চার্টার্ড"], "tier": "FOREIGN", "uposhakha": false, "islamic": true, "explicit": []},
+    {
+      "id": "hsbc", "en": "HSBC Bangladesh", "bn": "এইচএসবিসি বাংলাদেশ", "cat": "FOREIGN", "prefix": "115",
+      "aliases": ["HSBC", "Hongkong and Shanghai Banking", "এইচএসবিসি"], "tier": "FOREIGN", "uposhakha": false, "islamic": false,
+      "explicit": [
+        {"en": "Agrabad Branch", "bn": "আগ্রাবাদ শাখা", "dc": "ctg", "kind": "BRANCH", "routing": "115151965"}
+      ]
+    },
+    {
+      "id": "citi", "en": "Citibank N.A.", "bn": "সিটিব্যাংক এন.এ.", "cat": "FOREIGN", "prefix": "075",
+      "aliases": ["Citibank", "Citi", "সিটিব্যাংক এন.এ"], "tier": "FOREIGN_MIN", "uposhakha": false, "islamic": false,
+      "explicit": [
+        {"en": "Motijheel Corporate Branch", "bn": "মতিঝিল কর্পোরেট শাখা", "dc": "dhk", "kind": "BRANCH", "routing": ""},
+        {"en": "Gulshan Branch", "bn": "গুলশান শাখা", "dc": "dhk", "kind": "BRANCH", "routing": ""}
+      ]
+    },
+    {"id": "commercial_ceylon", "en": "Commercial Bank of Ceylon PLC", "bn": "কমার্শিয়াল ব্যাংক অব সিলন পিএলসি", "cat": "FOREIGN", "prefix": "080", "aliases": ["Ceylon", "Commercial Bank of Ceylon", "সিলন"], "tier": "FOREIGN", "uposhakha": false, "islamic": false, "explicit": []},
+    {"id": "sbi", "en": "State Bank of India", "bn": "স্টেট ব্যাংক অব ইন্ডিয়া", "cat": "FOREIGN", "prefix": "", "aliases": ["SBI", "State Bank of India", "স্টেট ব্যাংক"], "tier": "FOREIGN", "uposhakha": false, "islamic": false, "explicit": []},
+    {"id": "alfalah", "en": "Bank Alfalah Limited", "bn": "ব্যাংক আলফালাহ লিমিটেড", "cat": "FOREIGN", "prefix": "", "aliases": ["Alfalah", "Bank Alfalah", "আলফালাহ"], "tier": "FOREIGN", "uposhakha": false, "islamic": true, "explicit": []},
+    {"id": "habib", "en": "Habib Bank Limited", "bn": "হাবিব ব্যাংক লিমিটেড", "cat": "FOREIGN", "prefix": "", "aliases": ["HBL", "Habib Bank", "হাবিব"], "tier": "FOREIGN", "uposhakha": false, "islamic": false, "explicit": []},
+    {
+      "id": "nbp", "en": "National Bank of Pakistan", "bn": "ন্যাশনাল ব্যাংক অব পাকিস্তান", "cat": "FOREIGN", "prefix": "",
+      "aliases": ["NBP", "National Bank of Pakistan"], "tier": "FOREIGN_MIN", "uposhakha": false, "islamic": false,
+      "explicit": [
+        {"en": "Motijheel Branch", "bn": "মতিঝিল শাখা", "dc": "dhk", "kind": "BRANCH", "routing": ""},
+        {"en": "Gulshan Branch", "bn": "গুলশান শাখা", "dc": "dhk", "kind": "BRANCH", "routing": ""},
+        {"en": "Agrabad Branch", "bn": "আগ্রাবাদ শাখা", "dc": "ctg", "kind": "BRANCH", "routing": ""}
+      ]
+    },
+    {"id": "woori", "en": "Woori Bank", "bn": "উরি ব্যাংক", "cat": "FOREIGN", "prefix": "", "aliases": ["Woori", "উরি"], "tier": "FOREIGN", "uposhakha": false, "islamic": false, "explicit": []}
+  ]
+}

@@ -1,6 +1,7 @@
 package com.example.util
 
 import android.content.Context
+import com.example.data.directory.CustomBranchRecord
 import com.example.data.local.AccountEntity
 import com.example.data.local.TransactionEntity
 import kotlinx.serialization.Serializable
@@ -11,10 +12,11 @@ import java.io.OutputStream
 
 @Serializable
 data class BankTrackerBackupPayload(
-    val version: Int = 1,
+    val version: Int = 2,
     val exportedAtMillis: Long = System.currentTimeMillis(),
     val accounts: List<AccountEntity>,
-    val transactions: List<TransactionEntity>
+    val transactions: List<TransactionEntity>,
+    val customBranches: List<CustomBranchRecord> = emptyList()
 )
 
 object BackupManager {
@@ -98,11 +100,13 @@ object BackupManager {
     fun writeJsonBackup(
         outputStream: OutputStream,
         accounts: List<AccountEntity>,
-        transactions: List<TransactionEntity>
+        transactions: List<TransactionEntity>,
+        customBranches: List<CustomBranchRecord> = emptyList()
     ) {
         val payload = BankTrackerBackupPayload(
             accounts = accounts.filter { !it.deleted },
-            transactions = transactions.filter { !it.deleted }
+            transactions = transactions.filter { !it.deleted },
+            customBranches = customBranches
         )
         val encoded = json.encodeToString(payload)
         outputStream.write(encoded.toByteArray(Charsets.UTF_8))

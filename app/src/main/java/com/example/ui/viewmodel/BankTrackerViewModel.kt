@@ -101,6 +101,7 @@ class BankTrackerViewModel(
         repository.activeTransactions,
         preferences.settingsFlow
     ) { accounts, transactions, settings ->
+        com.example.data.directory.BangladeshBankCatalog.updateCustomBranches(settings.customBranches)
         Triple(accounts, transactions, settings)
     }
 
@@ -408,6 +409,18 @@ class BankTrackerViewModel(
         syncEngine.stopRemoteListeners()
     }
 
+    fun saveCustomBranch(record: com.example.data.directory.CustomBranchRecord) {
+        viewModelScope.launch {
+            preferences.saveCustomBranch(record)
+        }
+    }
+
+    fun deleteCustomBranch(recordId: String) {
+        viewModelScope.launch {
+            preferences.deleteCustomBranch(recordId)
+        }
+    }
+
     fun exportPdfToUri(
         uri: Uri,
         isBangla: Boolean,
@@ -475,8 +488,9 @@ class BankTrackerViewModel(
             val result = withContext(Dispatchers.IO) {
                 runCatching {
                     val (accounts, txs) = repository.getSnapshotForBackup()
+                    val customBranches = uiState.value.settings.customBranches
                     appContext.contentResolver.openOutputStream(uri)?.use { out ->
-                        BackupManager.writeJsonBackup(out, accounts, txs)
+                        BackupManager.writeJsonBackup(out, accounts, txs, customBranches)
                     } ?: error("Cannot open output stream")
                 }
             }
@@ -495,6 +509,7 @@ class BankTrackerViewModel(
                         BackupManager.readJsonBackup(input)
                     } ?: error("Cannot open backup file")
                     repository.restoreFromBackup(payload.accounts, payload.transactions)
+                    preferences.mergeRestoredCustomBranches(payload.customBranches)
                     payload.accounts.size to payload.transactions.size
                 }
             }

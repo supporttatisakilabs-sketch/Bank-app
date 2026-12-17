@@ -417,6 +417,16 @@ private fun BankTrackerRoot(
                                 isBangla = isBangla,
                                 onAccountClick = { id -> navController.navigate(AppRoute.AccountDetail(id)) },
                                 onAddAccountClick = { navController.navigate(AppRoute.AccountForm()) },
+                                onQuickAddTransaction = { accId ->
+                                    navController.navigate(AppRoute.TransactionForm(accountId = accId))
+                                },
+                                onQuickMarkDpsPaid = { account ->
+                                    vm.markDpsInstallmentPaidThisMonth(account, paidLabel) { inserted ->
+                                        if (!inserted) {
+                                            scope.launch { snackbarHostState.showSnackbar(dupMonthMsg) }
+                                        }
+                                    }
+                                },
                                 onTogglePinned = vm::toggleAccountPinned
                             )
                         }
@@ -489,7 +499,8 @@ private fun BankTrackerRoot(
                                 onMarkDpsMonthPaid = { acc, note, cb ->
                                     vm.markDpsInstallmentPaidThisMonth(acc, note, cb)
                                 },
-                                onTogglePinned = vm::toggleAccountPinned
+                                onTogglePinned = vm::toggleAccountPinned,
+                                onSuppressAutoLock = vm::suppressNextAutoLock
                             )
                         }
 
@@ -502,6 +513,9 @@ private fun BankTrackerRoot(
                                 existingAccount = existing,
                                 isBangla = isBangla,
                                 defaultTaxRate = uiState.settings.defaultSourceTaxRate,
+                                customBranches = uiState.settings.customBranches,
+                                onSaveCustomBranch = vm::saveCustomBranch,
+                                onDeleteCustomBranch = vm::deleteCustomBranch,
                                 onBack = { navController.popBackStack() },
                                 onGoHome = goHome,
                                 onSave = { entity ->

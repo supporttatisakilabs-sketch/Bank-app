@@ -30,6 +30,7 @@ import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DatePicker
@@ -64,11 +65,13 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.directory.BangladeshBankCatalog
+import com.example.data.directory.CustomBranchRecord
 import com.example.data.local.AccountEntity
 import com.example.data.local.AccountHolder
 import com.example.data.local.AccountType
 import com.example.ui.components.BankDirectoryBottomSheet
 import com.example.ui.components.BranchDirectoryBottomSheet
+import com.example.ui.components.GlobalBranchSearchBottomSheet
 import com.example.util.BanglaFormatters
 import com.example.util.FinancialCalculator
 
@@ -83,6 +86,9 @@ fun AccountFormScreen(
     existingAccount: AccountEntity?,
     isBangla: Boolean,
     defaultTaxRate: Double = 10.0,
+    customBranches: List<CustomBranchRecord> = emptyList(),
+    onSaveCustomBranch: (CustomBranchRecord) -> Unit = {},
+    onDeleteCustomBranch: (String) -> Unit = {},
     onBack: () -> Unit,
     onGoHome: () -> Unit,
     onSave: (AccountEntity) -> Unit
@@ -198,6 +204,7 @@ fun AccountFormScreen(
     var showMaturityPicker by remember { mutableStateOf(false) }
     var showBankSheet by remember { mutableStateOf(false) }
     var showBranchSheet by remember { mutableStateOf(false) }
+    var showGlobalBranchSheet by remember { mutableStateOf(false) }
 
     val bankInteractionSource = remember { MutableInteractionSource() }
     val branchInteractionSource = remember { MutableInteractionSource() }
@@ -212,8 +219,8 @@ fun AccountFormScreen(
         }
     }
 
-    val routingResolution = remember(bankName, branch) {
-        BangladeshBankCatalog.resolveRoutingInfo(bankName, branch)
+    val routingResolution = remember(bankName, branch, customBranches) {
+        BangladeshBankCatalog.resolveRoutingInfo(bankName, branch, customBranches)
     }
 
     // Event-driven bidirectional calculation handlers (zero circular LaunchedEffect loops)
@@ -336,6 +343,50 @@ fun AccountFormScreen(
                 }
             }
 
+            // Global Cross-Bank Branch, Uposhakha & Routing Quick Finder
+            Surface(
+                onClick = { showGlobalBranchSheet = true },
+                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)),
+                shape = RoundedCornerShape(14.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("form_global_branch_finder_button")
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Surface(
+                        shape = RoundedCornerShape(10.dp),
+                        color = MaterialTheme.colorScheme.primary
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Search,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onPrimary,
+                            modifier = Modifier
+                                .padding(7.dp)
+                                .size(18.dp)
+                        )
+                    }
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = stringResource(R.string.form_global_branch_finder_cta),
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                        )
+                        Text(
+                            text = stringResource(R.string.form_global_branch_finder_sub),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+
             // Scheduled Bank Selector (tap anywhere or arrow to open searchable Bangladesh Bank sheet)
             OutlinedTextField(
                 value = bankName,
@@ -432,16 +483,22 @@ fun AccountFormScreen(
                             modifier = Modifier.size(18.dp)
                         )
                         Text(
-                            text = if (routingResolution.exactRoutingNumber != null) {
-                                stringResource(
-                                    R.string.routing_verified_label,
-                                    BanglaFormatters.toLocalizedDigits(routingResolution.exactRoutingNumber, isBangla)
-                                )
-                            } else {
-                                stringResource(
-                                    R.string.routing_prefix_label,
-                                    BanglaFormatters.toLocalizedDigits(routingResolution.bankPrefix!!, isBangla)
-                                )
+                            text = when {
+                                routingResolution.exactRoutingNumber != null && routingResolution.isCustomRouting ->
+                                    stringResource(
+                                        R.string.routing_custom_saved_label,
+                                        BanglaFormatters.toLocalizedDigits(routingResolution.exactRoutingNumber, isBangla)
+                                    )
+                                routingResolution.exactRoutingNumber != null ->
+                                    stringResource(
+                                        R.string.routing_verified_label,
+                                        BanglaFormatters.toLocalizedDigits(routingResolution.exactRoutingNumber, isBangla)
+                                    )
+                                else ->
+                                    stringResource(
+                                        R.string.routing_prefix_label,
+                                        BanglaFormatters.toLocalizedDigits(routingResolution.bankPrefix!!, isBangla)
+                                    )
                             },
                             style = MaterialTheme.typography.bodySmall,
                             fontWeight = FontWeight.SemiBold,
@@ -929,7 +986,10 @@ fun AccountFormScreen(
                 bankName = chosenBank
                 bankError = false
                 if (changedBank && branch.isNotBlank()) {
-                    val matchesNewBank = BangladeshBankCatalog.branchesForBank(chosenBank).any {
+                    val matchesNewBank = BangladeshBankCatalog.branchesForBank(
+                        bankName = chosenBank,
+                        customBranches = customBranches
+                    ).any {
                         it.nameEn.equals(branch.trim(), ignoreCase = true) ||
                             it.nameBn.equals(branch.trim(), ignoreCase = true)
                     }
@@ -946,11 +1006,38 @@ fun AccountFormScreen(
             bankName = bankName,
             currentBranch = branch,
             isBangla = isBangla,
+            customBranches = customBranches,
             onSelectBranch = { chosenBranch ->
                 branch = chosenBranch
                 showBranchSheet = false
             },
+            onSelectBankAndBranch = { chosenBank, chosenBranch ->
+                bankName = chosenBank
+                branch = chosenBranch
+                bankError = false
+                showBranchSheet = false
+            },
+            onSaveCustomBranch = onSaveCustomBranch,
+            onDeleteCustomBranch = onDeleteCustomBranch,
             onDismiss = { showBranchSheet = false }
+        )
+    }
+
+    if (showGlobalBranchSheet) {
+        GlobalBranchSearchBottomSheet(
+            currentBankName = bankName,
+            currentBranchName = branch,
+            customBranches = customBranches,
+            isBangla = isBangla,
+            onSelectBankAndBranch = { chosenBank, chosenBranch ->
+                bankName = chosenBank
+                branch = chosenBranch
+                bankError = false
+                showGlobalBranchSheet = false
+            },
+            onSaveCustomBranch = onSaveCustomBranch,
+            onDeleteCustomBranch = onDeleteCustomBranch,
+            onDismiss = { showGlobalBranchSheet = false }
         )
     }
 

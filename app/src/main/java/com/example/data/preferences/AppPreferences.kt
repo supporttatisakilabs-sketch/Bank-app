@@ -35,7 +35,8 @@ data class UserSettingsState(
     val autoLockTimeoutMinutes: Int = 0,
     val defaultSourceTaxRate: Double = 10.0,
     val reminderHourOfDay: Int = 9,
-    val lastBackupMillis: Long = 0L
+    val lastBackupMillis: Long = 0L,
+    val customBranches: List<com.example.data.directory.CustomBranchRecord> = emptyList()
 ) {
     val isPinLockEnabled: Boolean get() = pinHash.isNotBlank() && pinSalt.isNotBlank()
 
@@ -68,6 +69,7 @@ class AppPreferences(private val context: Context) {
         val DEFAULT_SOURCE_TAX_RATE = doublePreferencesKey("default_source_tax_rate")
         val REMINDER_HOUR_OF_DAY = intPreferencesKey("reminder_hour_of_day")
         val LAST_BACKUP_MILLIS = longPreferencesKey("last_backup_millis")
+        val CUSTOM_BRANCHES_JSON = stringPreferencesKey("custom_branches_json")
     }
 
     private val json = Json { ignoreUnknownKeys = true }
@@ -78,6 +80,14 @@ class AppPreferences(private val context: Context) {
             emptyMap()
         } else {
             runCatching { json.decodeFromString<Map<String, Long>>(rawSnooze) }.getOrDefault(emptyMap())
+        }
+        val rawCustomBranches = prefs[Keys.CUSTOM_BRANCHES_JSON].orEmpty()
+        val customBranchList = if (rawCustomBranches.isBlank()) {
+            emptyList()
+        } else {
+            runCatching {
+                json.decodeFromString<List<com.example.data.directory.CustomBranchRecord>>(rawCustomBranches)
+            }.getOrDefault(emptyList())
         }
         val rawTax = prefs[Keys.DEFAULT_SOURCE_TAX_RATE] ?: 10.0
         val normalizedTax = if (rawTax in 0.0..100.0) rawTax else 10.0
@@ -106,7 +116,8 @@ class AppPreferences(private val context: Context) {
             autoLockTimeoutMinutes = normalizedTimeout,
             defaultSourceTaxRate = normalizedTax,
             reminderHourOfDay = normalizedHour,
-            lastBackupMillis = prefs[Keys.LAST_BACKUP_MILLIS] ?: 0L
+            lastBackupMillis = prefs[Keys.LAST_BACKUP_MILLIS] ?: 0L,
+            customBranches = customBranchList
         )
     }
 
@@ -178,6 +189,62 @@ class AppPreferences(private val context: Context) {
 
     suspend fun updateLastBackupMillis(millis: Long) {
         context.dataStore.edit { it[Keys.LAST_BACKUP_MILLIS] = millis }
+    }
+
+    suspend fun saveCustomBranch(record: com.example.data.directory.CustomBranchRecord) {
+        context.dataStore.edit { prefs ->
+            val current = decodeCustomBranches(prefs[Keys.CUSTOM_BRANCHES_JSON]).toMutableList()
+            val normBank = record.bankName.trim().lowercase()
+            val normName = record.nameEn.trim().lowercase()
+            val existingIdx = current.indexOfFirst {
+                it.id == record.id ||
+                    (it.bankName.trim().lowercase() == normBank &&
+                        it.nameEn.trim().lowercase() == normName &&
+                        it.kind == record.kind)
+            }
+            if (existingIdx >= 0) {
+                current[existingIdx] = record
+            } else {
+                current.add(0, record)
+            }
+            prefs[Keys.CUSTOM_BRANCHES_JSON] = json.encodeToString(current)
+        }
+    }
+
+    suspend fun deleteCustomBranch(recordId: String) {
+        context.dataStore.edit { prefs ->
+            val current = decodeCustomBranches(prefs[Keys.CUSTOM_BRANCHES_JSON])
+                .filterNot { it.id == recordId }
+            prefs[Keys.CUSTOM_BRANCHES_JSON] = json.encodeToString(current)
+        }
+    }
+
+    suspend fun mergeRestoredCustomBranches(records: List<com.example.data.directory.CustomBranchRecord>) {
+        if (records.isEmpty()) return
+        context.dataStore.edit { prefs ->
+            val current = decodeCustomBranches(prefs[Keys.CUSTOM_BRANCHES_JSON]).toMutableList()
+            for (rec in records) {
+                val dupIdx = current.indexOfFirst {
+                    it.id == rec.id ||
+                        (it.bankName.equals(rec.bankName, ignoreCase = true) &&
+                            it.nameEn.equals(rec.nameEn, ignoreCase = true) &&
+                            it.kind == rec.kind)
+                }
+                if (dupIdx >= 0) {
+                    current[dupIdx] = rec
+                } else {
+                    current.add(rec)
+                }
+            }
+            prefs[Keys.CUSTOM_BRANCHES_JSON] = json.encodeToString(current)
+        }
+    }
+
+    private fun decodeCustomBranches(raw: String?): List<com.example.data.directory.CustomBranchRecord> {
+        if (raw.isNullOrBlank()) return emptyList()
+        return runCatching {
+            json.decodeFromString<List<com.example.data.directory.CustomBranchRecord>>(raw)
+        }.getOrDefault(emptyList())
     }
 
     suspend fun snoozeReminder(accountId: String, snoozedUntilMillis: Long) {
