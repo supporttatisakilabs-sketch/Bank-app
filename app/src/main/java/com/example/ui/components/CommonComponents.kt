@@ -2,6 +2,7 @@ package com.example.ui.components
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -36,6 +37,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -70,9 +72,10 @@ import kotlin.math.hypot
 fun SyncStatusPill(
     state: SyncIndicatorState,
     isBangla: Boolean,
-    onClick: () -> Unit = {},
+    onClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
+    val isConflict = state is SyncIndicatorState.Conflicts
     val (bgColor, contentColor, icon, text) = when (state) {
         is SyncIndicatorState.OfflineOnly -> QuadPill(
             MaterialTheme.colorScheme.surfaceVariant,
@@ -112,32 +115,44 @@ fun SyncStatusPill(
         )
     }
 
-    Surface(
+    Box(
         modifier = modifier
-            .clip(RoundedCornerShape(50))
-            .clickable(onClick = onClick)
+            .then(
+                if (onClick != null) {
+                    Modifier
+                        .minimumInteractiveComponentSize()
+                        .clip(RoundedCornerShape(50))
+                        .clickable(onClick = onClick)
+                } else Modifier
+            )
             .testTag("sync_status_pill"),
-        color = bgColor,
-        shape = RoundedCornerShape(50)
+        contentAlignment = Alignment.Center
     ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        Surface(
+            color = bgColor,
+            shape = RoundedCornerShape(50),
+            border = if (isConflict) BorderStroke(1.dp, MaterialTheme.colorScheme.error) else null
         ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = text,
-                tint = contentColor,
-                modifier = Modifier.size(16.dp)
-            )
-            Text(
-                text = text,
-                style = MaterialTheme.typography.labelMedium,
-                color = contentColor,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
+            Row(
+                modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(5.dp)
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = text,
+                    tint = if (isConflict) MaterialTheme.colorScheme.error else contentColor,
+                    modifier = Modifier.size(14.dp)
+                )
+                Text(
+                    text = text,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = contentColor,
+                    fontWeight = if (isConflict) FontWeight.Bold else FontWeight.Medium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
         }
     }
 }
@@ -161,6 +176,7 @@ fun InteractiveDonutChart(
     slices: List<ChartSlice>,
     defaultCenterLabel: String,
     isBangla: Boolean,
+    hideBalances: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val total = slices.sumOf { it.value.coerceAtLeast(0.0) }
@@ -189,14 +205,18 @@ fun InteractiveDonutChart(
 
     val activeSlice = slices.getOrNull(selectedIndex)
     val centerTitle = activeSlice?.label ?: defaultCenterLabel
-    val centerAmount = BanglaFormatters.formatTaka(activeSlice?.value ?: total, isBangla)
+    val centerAmount = BanglaFormatters.formatTakaMaybeMasked(
+        activeSlice?.value ?: total,
+        isBangla,
+        hideBalances
+    )
 
     Column(
         modifier = modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Box(
-            modifier = Modifier.size(196.dp),
+            modifier = Modifier.size(164.dp),
             contentAlignment = Alignment.Center
         ) {
             Canvas(
@@ -229,14 +249,14 @@ fun InteractiveDonutChart(
                         }
                     }
             ) {
-                val baseStroke = 28.dp.toPx()
-                val inset = baseStroke / 2f + 6.dp.toPx()
+                val baseStroke = 22.dp.toPx()
+                val inset = baseStroke / 2f + 5.dp.toPx()
                 val arcSize = Size(size.width - inset * 2, size.height - inset * 2)
                 var startAngle = -90f
                 slices.forEachIndexed { idx, slice ->
                     val sweep = ((slice.value / total) * 360.0).toFloat() * sweepProgress
                     val isSelected = idx == selectedIndex
-                    val strokeWidth = if (isSelected) baseStroke + 8.dp.toPx() else baseStroke
+                    val strokeWidth = if (isSelected) baseStroke + 6.dp.toPx() else baseStroke
                     drawArc(
                         color = slice.color,
                         startAngle = startAngle,
@@ -252,7 +272,7 @@ fun InteractiveDonutChart(
 
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.padding(horizontal = 24.dp)
+                modifier = Modifier.padding(horizontal = 20.dp)
             ) {
                 Text(
                     text = centerTitle,
@@ -264,7 +284,7 @@ fun InteractiveDonutChart(
                 )
                 Text(
                     text = centerAmount,
-                    style = MaterialTheme.typography.titleSmall,
+                    style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
@@ -273,37 +293,37 @@ fun InteractiveDonutChart(
             }
         }
 
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(8.dp))
 
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             slices.forEachIndexed { idx, slice ->
                 val pct = (slice.value / total) * 100.0
                 val selected = idx == selectedIndex
                 Surface(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(10.dp))
+                        .clip(RoundedCornerShape(8.dp))
                         .clickable { selectedIndex = if (selected) -1 else idx },
                     color = if (selected) slice.color.copy(alpha = 0.16f) else Color.Transparent,
-                    shape = RoundedCornerShape(10.dp)
+                    shape = RoundedCornerShape(8.dp)
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Box(
                             modifier = Modifier
-                                .size(10.dp)
+                                .size(8.dp)
                                 .clip(CircleShape)
                                 .background(slice.color)
                         )
-                        Spacer(modifier = Modifier.width(6.dp))
+                        Spacer(modifier = Modifier.width(5.dp))
                         Text(
                             text = "${slice.label} (${BanglaFormatters.formatPercent(pct, isBangla)}%)",
-                            style = MaterialTheme.typography.labelMedium,
+                            style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                     }
@@ -318,6 +338,7 @@ fun DepositVsProfitComparisonCard(
     deposited: Double,
     netProfit: Double,
     isBangla: Boolean,
+    hideBalances: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val maxVal = maxOf(deposited, netProfit, 1.0)
@@ -326,7 +347,7 @@ fun DepositVsProfitComparisonCard(
 
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(
@@ -335,27 +356,27 @@ fun DepositVsProfitComparisonCard(
             ) {
                 Text(
                     text = stringResource(R.string.reports_deposited_label),
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.Medium
                 )
                 Text(
-                    text = BanglaFormatters.formatTaka(deposited, isBangla),
-                    style = MaterialTheme.typography.bodyMedium,
+                    text = BanglaFormatters.formatTakaMaybeMasked(deposited, isBangla, hideBalances),
+                    style = MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.Bold
                 )
             }
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(14.dp)
-                    .clip(RoundedCornerShape(7.dp))
+                    .height(10.dp)
+                    .clip(RoundedCornerShape(5.dp))
                     .background(MaterialTheme.colorScheme.surfaceVariant)
             ) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth(depFraction)
-                        .height(14.dp)
-                        .clip(RoundedCornerShape(7.dp))
+                        .height(10.dp)
+                        .clip(RoundedCornerShape(5.dp))
                         .background(ChartColors[0])
                 )
             }
@@ -368,12 +389,12 @@ fun DepositVsProfitComparisonCard(
             ) {
                 Text(
                     text = stringResource(R.string.reports_net_profit_label),
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.Medium
                 )
                 Text(
-                    text = BanglaFormatters.formatTaka(netProfit, isBangla),
-                    style = MaterialTheme.typography.bodyMedium,
+                    text = BanglaFormatters.formatTakaMaybeMasked(netProfit, isBangla, hideBalances),
+                    style = MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.Bold,
                     color = GoldAccent
                 )
@@ -381,15 +402,15 @@ fun DepositVsProfitComparisonCard(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(14.dp)
-                    .clip(RoundedCornerShape(7.dp))
+                    .height(10.dp)
+                    .clip(RoundedCornerShape(5.dp))
                     .background(MaterialTheme.colorScheme.surfaceVariant)
             ) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth(profFraction)
-                        .height(14.dp)
-                        .clip(RoundedCornerShape(7.dp))
+                        .height(10.dp)
+                        .clip(RoundedCornerShape(5.dp))
                         .background(GoldAccent)
                 )
             }
@@ -415,12 +436,12 @@ fun PinLockScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(24.dp),
+                .padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
             Surface(
-                modifier = Modifier.size(64.dp),
+                modifier = Modifier.size(54.dp),
                 shape = CircleShape,
                 color = MaterialTheme.colorScheme.primaryContainer
             ) {
@@ -429,41 +450,44 @@ fun PinLockScreen(
                         imageVector = Icons.Default.Lock,
                         contentDescription = stringResource(R.string.settings_unlock_title),
                         tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(32.dp)
+                        modifier = Modifier.size(26.dp)
                     )
                 }
             }
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(12.dp))
             Text(
                 text = stringResource(R.string.settings_unlock_title),
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold
             )
-            Spacer(modifier = Modifier.height(6.dp))
+            Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = stringResource(R.string.settings_enter_pin),
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(14.dp))
 
-            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 repeat(4) { idx ->
                     val filled = idx < enteredPin.length
                     Box(
                         modifier = Modifier
-                            .size(18.dp)
+                            .size(14.dp)
                             .clip(CircleShape)
                             .background(
-                                if (filled) MaterialTheme.colorScheme.primary
-                                else MaterialTheme.colorScheme.surfaceVariant
+                                when {
+                                    showError -> MaterialTheme.colorScheme.error
+                                    filled -> MaterialTheme.colorScheme.primary
+                                    else -> MaterialTheme.colorScheme.surfaceVariant
+                                }
                             )
                     )
                 }
             }
 
             if (showError) {
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     text = stringResource(R.string.settings_pin_wrong),
                     color = MaterialTheme.colorScheme.error,
@@ -471,16 +495,16 @@ fun PinLockScreen(
                 )
             }
 
-            Spacer(modifier = Modifier.height(28.dp))
+            Spacer(modifier = Modifier.height(20.dp))
 
             val digits = listOf(
                 listOf("1", "2", "3"),
                 listOf("4", "5", "6"),
                 listOf("7", "8", "9")
             )
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 digits.forEach { row ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                         row.forEach { digit ->
                             PinPadButton(
                                 label = BanglaFormatters.toLocalizedDigits(digit, isBangla),
@@ -501,23 +525,23 @@ fun PinLockScreen(
                         }
                     }
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                     if (biometricEnabled) {
                         OutlinedButton(
                             onClick = onRequestBiometric,
                             modifier = Modifier
-                                .size(72.dp)
+                                .size(60.dp)
                                 .testTag("pin_biometric_button"),
                             shape = CircleShape
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Fingerprint,
                                 contentDescription = stringResource(R.string.settings_unlock_biometric),
-                                modifier = Modifier.size(28.dp)
+                                modifier = Modifier.size(24.dp)
                             )
                         }
                     } else {
-                        Spacer(modifier = Modifier.size(72.dp))
+                        Spacer(modifier = Modifier.size(60.dp))
                     }
 
                     PinPadButton(
@@ -543,27 +567,28 @@ fun PinLockScreen(
                                 enteredPin = enteredPin.dropLast(1)
                             }
                         },
-                        modifier = Modifier.size(72.dp),
+                        modifier = Modifier.size(60.dp),
                         shape = CircleShape
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.Backspace,
-                            contentDescription = "Backspace"
+                            contentDescription = "Backspace",
+                            modifier = Modifier.size(20.dp)
                         )
                     }
                 }
             }
 
             if (biometricEnabled) {
-                Spacer(modifier = Modifier.height(20.dp))
+                Spacer(modifier = Modifier.height(14.dp))
                 Button(
                     onClick = onRequestBiometric,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.secondary
                     )
                 ) {
-                    Icon(Icons.Default.Fingerprint, contentDescription = null)
-                    Spacer(modifier = Modifier.width(8.dp))
+                    Icon(Icons.Default.Fingerprint, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(modifier = Modifier.width(6.dp))
                     Text(stringResource(R.string.settings_unlock_biometric))
                 }
             }
@@ -575,12 +600,12 @@ fun PinLockScreen(
 private fun PinPadButton(label: String, onClick: () -> Unit) {
     OutlinedButton(
         onClick = onClick,
-        modifier = Modifier.size(72.dp),
+        modifier = Modifier.size(60.dp),
         shape = CircleShape
     ) {
         Text(
             text = label,
-            style = MaterialTheme.typography.headlineSmall,
+            style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.SemiBold
         )
     }

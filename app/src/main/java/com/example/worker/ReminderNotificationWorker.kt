@@ -64,41 +64,64 @@ class ReminderNotificationWorker(
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
+        val nowMillis = System.currentTimeMillis()
         var notifId = 2001
         for (dps in summary.upcomingDps7Days) {
-            if (!dps.isPaidThisMonth) {
+            if (!dps.isPaidThisMonth && !settings.isReminderSnoozed(dps.account.id, nowMillis)) {
+                val isOverdue = dps.daysUntilDue < 0
                 val title = localizedContext.getString(R.string.notif_dps_title)
-                val body = localizedContext.getString(
-                    R.string.notif_dps_body,
-                    dps.account.bankName,
-                    dps.account.nickname,
-                    BanglaFormatters.formatTaka(dps.account.monthlyInstallment, isBangla),
-                    BanglaFormatters.formatInt(dps.daysUntilDue, isBangla)
-                )
+                val body = if (isOverdue) {
+                    localizedContext.getString(
+                        R.string.home_alert_dps_overdue,
+                        dps.account.bankName,
+                        dps.account.nickname,
+                        BanglaFormatters.formatTaka(dps.account.monthlyInstallment, isBangla),
+                        BanglaFormatters.formatInt(dps.account.installmentDay, isBangla)
+                    )
+                } else {
+                    localizedContext.getString(
+                        R.string.notif_dps_body,
+                        dps.account.bankName,
+                        dps.account.nickname,
+                        BanglaFormatters.formatTaka(dps.account.monthlyInstallment, isBangla),
+                        BanglaFormatters.formatInt(dps.daysUntilDue, isBangla)
+                    )
+                }
                 val notif = NotificationCompat.Builder(localizedContext, CHANNEL_ID)
-                    .setSmallIcon(R.mipmap.ic_launcher)
+                    .setSmallIcon(R.drawable.ic_notification_bank)
                     .setContentTitle(title)
                     .setContentText(body)
                     .setStyle(NotificationCompat.BigTextStyle().bigText(body))
-                    .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+                    .setPriority(if (isOverdue) NotificationCompat.PRIORITY_HIGH else NotificationCompat.PRIORITY_DEFAULT)
                     .setContentIntent(pendingIntent)
                     .setAutoCancel(true)
                     .build()
-                notificationManager.notify(notifId++, notif)
+                safeNotify(notificationManager, notifId++, notif)
             }
         }
 
         for (fdr in summary.upcomingFdr30Days) {
-            if (fdr.daysUntilMaturity == 30 || fdr.daysUntilMaturity <= 7) {
+            if ((fdr.daysUntilMaturity == 30 || fdr.daysUntilMaturity == 15 || fdr.daysUntilMaturity <= 7) &&
+                !settings.isReminderSnoozed(fdr.account.id, nowMillis)
+            ) {
+                val isMatured = fdr.daysUntilMaturity <= 0
                 val title = localizedContext.getString(R.string.notif_fdr_title)
-                val body = localizedContext.getString(
-                    R.string.notif_fdr_body,
-                    fdr.account.bankName,
-                    fdr.account.nickname,
-                    BanglaFormatters.formatInt(fdr.daysUntilMaturity, isBangla)
-                )
+                val body = if (isMatured) {
+                    localizedContext.getString(
+                        R.string.home_alert_fdr_matured,
+                        "${fdr.account.bankName} (${fdr.account.nickname})",
+                        BanglaFormatters.formatDate(fdr.account.maturityDateMillis, isBangla)
+                    )
+                } else {
+                    localizedContext.getString(
+                        R.string.notif_fdr_body,
+                        fdr.account.bankName,
+                        fdr.account.nickname,
+                        BanglaFormatters.formatInt(fdr.daysUntilMaturity, isBangla)
+                    )
+                }
                 val notif = NotificationCompat.Builder(localizedContext, CHANNEL_ID)
-                    .setSmallIcon(R.mipmap.ic_launcher)
+                    .setSmallIcon(R.drawable.ic_notification_bank)
                     .setContentTitle(title)
                     .setContentText(body)
                     .setStyle(NotificationCompat.BigTextStyle().bigText(body))
@@ -106,11 +129,24 @@ class ReminderNotificationWorker(
                     .setContentIntent(pendingIntent)
                     .setAutoCancel(true)
                     .build()
-                notificationManager.notify(notifId++, notif)
+                safeNotify(notificationManager, notifId++, notif)
             }
         }
 
         return Result.success()
+    }
+
+    private fun safeNotify(
+        manager: NotificationManagerCompat,
+        id: Int,
+        notification: android.app.Notification
+    ) {
+        if (!manager.areNotificationsEnabled()) return
+        try {
+            manager.notify(id, notification)
+        } catch (_: SecurityException) {
+            // Permission revoked concurrently at runtime.
+        }
     }
 
     private fun createLocalizedContext(base: Context, langTag: String): Context {
@@ -139,10 +175,11 @@ class ReminderNotificationWorker(
         const val CHANNEL_ID = "bank_tracker_reminders"
         private const val UNIQUE_REMINDER_WORK = "bank_tracker_daily_9am_reminders"
 
-        fun scheduleDailyMorning(context: Context) {
+        fun scheduleDailyMorning(context: Context, hourOfDay: Int = 9) {
+            val safeHour = hourOfDay.coerceIn(0, 23)
             val now = Calendar.getInstance()
-            val next9Am = Calendar.getInstance().apply {
-                set(Calendar.HOUR_OF_DAY, 9)
+            val nextReminder = Calendar.getInstance().apply {
+                set(Calendar.HOUR_OF_DAY, safeHour)
                 set(Calendar.MINUTE, 0)
                 set(Calendar.SECOND, 0)
                 set(Calendar.MILLISECOND, 0)
@@ -150,7 +187,7 @@ class ReminderNotificationWorker(
                     add(Calendar.DAY_OF_YEAR, 1)
                 }
             }
-            val initialDelayMillis = (next9Am.timeInMillis - now.timeInMillis).coerceAtLeast(0L)
+            val initialDelayMillis = (nextReminder.timeInMillis - now.timeInMillis).coerceAtLeast(0L)
 
             val request = PeriodicWorkRequestBuilder<ReminderNotificationWorker>(24, TimeUnit.HOURS)
                 .setInitialDelay(initialDelayMillis, TimeUnit.MILLISECONDS)

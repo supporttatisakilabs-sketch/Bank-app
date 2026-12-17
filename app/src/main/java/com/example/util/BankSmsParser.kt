@@ -1,5 +1,6 @@
 package com.example.util
 
+import com.example.data.directory.BangladeshBankCatalog
 import com.example.data.local.AccountEntity
 import com.example.data.local.TransactionType
 
@@ -18,19 +19,19 @@ data class ParsedSmsDraft(
 object BankSmsParser {
 
     private val amountRegexPrimary = Regex(
-        """(?:BDT|Tk\.?|TK|Taka|৳)\s*([0-9০-৯,]+(?:\.[0-9০-৯]{1,2})?)""",
+        """(?:BDT|Tk\.?|TK|Taka|৳|টাকা|টঃ)[:\-\s]*([0-9০-৯,]+(?:\.[0-9০-৯]{1,2})?)""",
         RegexOption.IGNORE_CASE
     )
     private val amountRegexSecondary = Regex(
-        """([0-9০-৯,]+(?:\.[0-9০-৯]{1,2})?)\s*(?:BDT|Tk\.?|TK|Taka|৳)""",
+        """([0-9০-৯,]+(?:\.[0-9০-৯]{1,2})?)\s*(?:BDT|Tk\.?|TK|Taka|৳|টাকা|টঃ)""",
         RegexOption.IGNORE_CASE
     )
-    private val last4RegexPrimary = Regex(
-        """(?:A/C|Acc(?:ount)?|AC|Card|Acct)[^0-9০-৯\n]{0,16}[*xX#\-]*([0-9০-৯]{4})\b""",
+    private val accountTokenRegexPrimary = Regex(
+        """(?:A/C|Acc(?:ount)?|AC|Card|Acct|হিসাব|একাউন্ট|অ্যাকাউন্ট)[^0-9০-৯A-Za-z\n]{0,20}([*xX#\-0-9০-৯]{4,32})""",
         RegexOption.IGNORE_CASE
     )
-    private val last4RegexFallback = Regex(
-        """[*xX]{2,}([0-9০-৯]{4})\b"""
+    private val accountTokenRegexFallback = Regex(
+        """[*xX]{2,}([*xX\-0-9০-৯]{4,16})"""
     )
 
     private val creditKeywords = listOf(
@@ -47,8 +48,12 @@ object BankSmsParser {
             ?: amountRegexSecondary.find(normalized)?.groupValues?.getOrNull(1)
         val amount = amountStr?.replace(",", "")?.toDoubleOrNull()
 
-        val last4 = last4RegexPrimary.find(normalized)?.groupValues?.getOrNull(1)
-            ?: last4RegexFallback.find(normalized)?.groupValues?.getOrNull(1)
+        val rawToken = accountTokenRegexPrimary.find(normalized)?.groupValues?.getOrNull(1)
+            ?: accountTokenRegexFallback.find(normalized)?.groupValues?.getOrNull(1)
+        val last4 = rawToken
+            ?.filter { it.isDigit() }
+            ?.takeIf { it.length >= 4 }
+            ?.takeLast(4)
 
         val lower = normalized.lowercase()
         val hasDebit = debitKeywords.any { lower.contains(it) }
@@ -60,10 +65,26 @@ object BankSmsParser {
             else -> TransactionType.DEPOSIT
         }
 
+        val activeAccounts = accounts.filter { !it.deleted }
         val matched = if (!last4.isNullOrBlank()) {
-            accounts.firstOrNull { !it.deleted && it.last4Digits == last4 }
+            activeAccounts.firstOrNull {
+                it.last4Digits == last4 || BanglaFormatters.maskedLast4(it.last4Digits) == last4
+            }
         } else {
-            null
+            val matchedBanks = BangladeshBankCatalog.scheduledBanks.filter { bank ->
+                lower.contains(bank.nameEn.lowercase()) ||
+                    lower.contains(bank.nameBn.lowercase()) ||
+                    bank.aliases.any { alias -> alias.length >= 3 && lower.contains(alias.lowercase()) }
+            }
+            if (matchedBanks.size == 1) {
+                val targetBank = matchedBanks.first()
+                val candidates = activeAccounts.filter { acc ->
+                    BangladeshBankCatalog.findBank(acc.bankName)?.id == targetBank.id
+                }
+                candidates.singleOrNull()
+            } else {
+                null
+            }
         }
 
         return ParsedSmsDraft(

@@ -30,6 +30,7 @@ data class AccountEntity(
     val principalAmount: Double = 0.0,
     val autoRenewal: Boolean = false,
     val taxExciseRate: Double = 10.0,
+    val pinned: Boolean = false,
     // Sync metadata
     val syncStatus: SyncStatus = SyncStatus.PENDING_UPLOAD,
     val updatedAt: Long = System.currentTimeMillis(),
@@ -38,3 +39,7 @@ data class AccountEntity(
     @ColumnInfo(name = "is_deleted")
     val deleted: Boolean = false
 )
+
+fun AccountEntity.maskedLast4(): String =
+    com.example.util.BanglaFormatters.maskedLast4(last4Digits)
+

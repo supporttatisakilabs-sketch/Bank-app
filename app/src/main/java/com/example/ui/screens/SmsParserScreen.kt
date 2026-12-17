@@ -3,6 +3,7 @@ package com.example.ui.screens
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -12,6 +13,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Sms
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -50,14 +52,15 @@ fun SmsParserScreen(
     initialSmsText: String?,
     isBangla: Boolean,
     onBack: () -> Unit,
+    onGoHome: () -> Unit,
     onOpenDraftTransaction: (ParsedSmsDraft) -> Unit
 ) {
     var smsText by remember(initialSmsText) { mutableStateOf(initialSmsText ?: "") }
     var parsedDraft by remember { mutableStateOf<ParsedSmsDraft?>(null) }
     var parseError by remember { mutableStateOf(false) }
 
-    LaunchedEffect(initialSmsText) {
-        if (!initialSmsText.isNullOrBlank()) {
+    LaunchedEffect(initialSmsText, accounts) {
+        if (!initialSmsText.isNullOrBlank() && smsText == initialSmsText) {
             val draft = BankSmsParser.parse(initialSmsText, accounts)
             parsedDraft = draft
             parseError = draft.amount == null
@@ -65,12 +68,18 @@ fun SmsParserScreen(
     }
 
     Scaffold(
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.sms_parser_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                    }
+                },
+                actions = {
+                    IconButton(onClick = onGoHome, modifier = Modifier.testTag("sms_home_button")) {
+                        Icon(Icons.Default.Home, contentDescription = stringResource(R.string.nav_go_home))
                     }
                 }
             )
@@ -81,25 +90,29 @@ fun SmsParserScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
                 .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Surface(
                 color = MaterialTheme.colorScheme.primaryContainer,
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(12.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(
                     text = stringResource(R.string.sms_parser_privacy_note),
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
-                    modifier = Modifier.padding(14.dp)
+                    modifier = Modifier.padding(10.dp)
                 )
             }
 
             OutlinedTextField(
                 value = smsText,
-                onValueChange = { smsText = it },
+                onValueChange = {
+                    smsText = it
+                    parseError = false
+                },
+                isError = parseError,
                 label = { Text(stringResource(R.string.sms_input_label)) },
                 placeholder = { Text(stringResource(R.string.sms_input_placeholder)) },
                 modifier = Modifier
@@ -117,7 +130,7 @@ fun SmsParserScreen(
                 enabled = smsText.isNotBlank(),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(50.dp)
+                    .height(48.dp)
                     .testTag("sms_parse_button")
             ) {
                 Icon(Icons.Default.Sms, contentDescription = null)
@@ -129,7 +142,7 @@ fun SmsParserScreen(
                 Text(
                     text = stringResource(R.string.sms_parse_failed),
                     color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodyMedium
+                    style = MaterialTheme.typography.bodySmall
                 )
             }
 
@@ -138,12 +151,12 @@ fun SmsParserScreen(
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    shape = RoundedCornerShape(18.dp),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                    shape = RoundedCornerShape(14.dp),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 1.5.dp)
                 ) {
                     Column(
-                        modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                        modifier = Modifier.padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         Text(
                             text = stringResource(R.string.sms_draft_ready),

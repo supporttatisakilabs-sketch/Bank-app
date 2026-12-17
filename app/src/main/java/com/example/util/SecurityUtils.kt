@@ -56,4 +56,28 @@ object SecurityUtils {
             if (f.exists()) f.delete()
         }
     }
+
+    data class StorageFootprintStats(
+        val databaseBytes: Long = 0L,
+        val attachmentsBytes: Long = 0L,
+        val attachmentFileCount: Int = 0
+    ) {
+        val totalBytes: Long get() = databaseBytes + attachmentsBytes
+    }
+
+    fun computeStorageFootprint(context: Context): StorageFootprintStats {
+        val dbDir = context.getDatabasePath("bank_tracker.db").parentFile
+        val dbBytes = dbDir?.listFiles()
+            ?.filter { it.isFile && it.name.startsWith("bank_tracker") }
+            ?.sumOf { it.length() }
+            ?: 0L
+        val attachmentsDir = File(context.filesDir, "attachments")
+        val attachmentFiles = attachmentsDir.listFiles()?.filter { it.isFile }.orEmpty()
+        val attachmentsBytes = attachmentFiles.sumOf { it.length() }
+        return StorageFootprintStats(
+            databaseBytes = dbBytes,
+            attachmentsBytes = attachmentsBytes,
+            attachmentFileCount = attachmentFiles.size
+        )
+    }
 }

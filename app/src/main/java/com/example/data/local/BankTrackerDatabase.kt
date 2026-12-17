@@ -6,6 +6,8 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverter
 import androidx.room.TypeConverters
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 
 class BankConverters {
     @TypeConverter
@@ -39,7 +41,7 @@ class BankConverters {
 
 @Database(
     entities = [AccountEntity::class, TransactionEntity::class, SyncConflictEntity::class],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 @TypeConverters(BankConverters::class)
@@ -50,13 +52,22 @@ abstract class BankTrackerDatabase : RoomDatabase() {
         @Volatile
         private var INSTANCE: BankTrackerDatabase? = null
 
+        val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE accounts ADD COLUMN pinned INTEGER NOT NULL DEFAULT 0")
+            }
+        }
+
         fun getInstance(context: Context): BankTrackerDatabase {
             return INSTANCE ?: synchronized(this) {
                 INSTANCE ?: Room.databaseBuilder(
                     context.applicationContext,
                     BankTrackerDatabase::class.java,
                     "bank_tracker.db"
-                ).build().also { INSTANCE = it }
+                )
+                    .addMigrations(MIGRATION_1_2)
+                    .build()
+                    .also { INSTANCE = it }
             }
         }
     }

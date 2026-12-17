@@ -55,8 +55,13 @@ class BankTrackerWidget : GlanceAppWidget() {
         val titleText = localizedContext.getString(R.string.widget_title)
         val savingsLabel = localizedContext.getString(R.string.home_total_savings)
 
-        val nextDps = summary.upcomingDps7Days.firstOrNull { !it.isPaidThisMonth }
-        val nextFdr = summary.upcomingFdr30Days.firstOrNull()
+        val nowMillis = System.currentTimeMillis()
+        val nextDps = summary.upcomingDps7Days.firstOrNull {
+            !it.isPaidThisMonth && !settings.isReminderSnoozed(it.account.id, nowMillis)
+        }
+        val nextFdr = summary.upcomingFdr30Days.firstOrNull {
+            !settings.isReminderSnoozed(it.account.id, nowMillis)
+        }
         val milestoneText = when {
             nextDps != null -> localizedContext.getString(
                 R.string.widget_next_milestone,

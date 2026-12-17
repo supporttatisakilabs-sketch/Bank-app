@@ -7,6 +7,7 @@ import com.example.data.local.AccountType
 import com.example.data.local.SyncStatus
 import com.example.data.local.TransactionEntity
 import com.example.data.local.TransactionType
+import com.example.util.BanglaFormatters
 import com.google.firebase.Timestamp
 import com.google.firebase.firestore.DocumentId
 import com.google.firebase.firestore.FieldValue
@@ -36,13 +37,14 @@ data class FirestoreAccount(
     val principalAmount: Double = 0.0,
     val autoRenewal: Boolean = false,
     val taxExciseRate: Double = 10.0,
+    val pinned: Boolean = false,
     val deleted: Boolean = false,
     val clientUpdatedAt: Long = 0L,
     @ServerTimestamp val createdAt: Timestamp? = null,
     @ServerTimestamp val updatedAt: Timestamp? = null
 ) {
     fun toEntity(syncStatus: SyncStatus = SyncStatus.SYNCED): AccountEntity {
-        val safeLast4 = last4Digits.filter { it.isDigit() }.takeLast(4).padStart(4, '0')
+        val safeAccountNo = BanglaFormatters.sanitizeAccountNumber(last4Digits)
         return AccountEntity(
             id = id,
             userId = userId,
@@ -50,7 +52,7 @@ data class FirestoreAccount(
             branch = branch,
             accountType = AccountType.entries.firstOrNull { it.name == accountType } ?: AccountType.SAVINGS,
             nickname = nickname,
-            last4Digits = safeLast4,
+            last4Digits = safeAccountNo,
             accountHolder = AccountHolder.entries.firstOrNull { it.name == accountHolder } ?: AccountHolder.SELF,
             nomineeName = nomineeName,
             interestRate = interestRate,
@@ -64,6 +66,7 @@ data class FirestoreAccount(
             principalAmount = principalAmount,
             autoRenewal = autoRenewal,
             taxExciseRate = taxExciseRate,
+            pinned = pinned,
             syncStatus = syncStatus,
             updatedAt = clientUpdatedAt.coerceAtLeast(updatedAt?.toDate()?.time ?: 0L),
             lastSyncedAt = clientUpdatedAt,
@@ -76,7 +79,7 @@ data class FirestoreAccount(
         fun fromEntityCreateMap(account: AccountEntity, uid: String): Map<String, Any> {
             val safeBank = account.bankName.trim().take(80).ifBlank { "Bank" }
             val safeNick = account.nickname.trim().take(60).ifBlank { safeBank }
-            val safeLast4 = account.last4Digits.filter { it.isDigit() }.takeLast(4).padStart(4, '0')
+            val safeLast4 = BanglaFormatters.sanitizeAccountNumber(account.last4Digits)
             return mapOf(
                 "userId" to uid,
                 "bankName" to safeBank,
@@ -97,6 +100,7 @@ data class FirestoreAccount(
                 "principalAmount" to account.principalAmount.coerceIn(0.0, 1_000_000_000.0),
                 "autoRenewal" to account.autoRenewal,
                 "taxExciseRate" to account.taxExciseRate.coerceIn(0.0, 100.0),
+                "pinned" to account.pinned,
                 "deleted" to account.deleted,
                 "clientUpdatedAt" to account.updatedAt.coerceAtLeast(0L),
                 "createdAt" to FieldValue.serverTimestamp(),
@@ -107,7 +111,7 @@ data class FirestoreAccount(
         fun fromEntityUpdateMap(account: AccountEntity): Map<String, Any> {
             val safeBank = account.bankName.trim().take(80).ifBlank { "Bank" }
             val safeNick = account.nickname.trim().take(60).ifBlank { safeBank }
-            val safeLast4 = account.last4Digits.filter { it.isDigit() }.takeLast(4).padStart(4, '0')
+            val safeLast4 = BanglaFormatters.sanitizeAccountNumber(account.last4Digits)
             return mapOf(
                 "bankName" to safeBank,
                 "branch" to account.branch.trim().take(80),
@@ -127,6 +131,7 @@ data class FirestoreAccount(
                 "principalAmount" to account.principalAmount.coerceIn(0.0, 1_000_000_000.0),
                 "autoRenewal" to account.autoRenewal,
                 "taxExciseRate" to account.taxExciseRate.coerceIn(0.0, 100.0),
+                "pinned" to account.pinned,
                 "deleted" to account.deleted,
                 "clientUpdatedAt" to account.updatedAt.coerceAtLeast(0L),
                 "updatedAt" to FieldValue.serverTimestamp()

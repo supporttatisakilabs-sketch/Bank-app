@@ -13,6 +13,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class BankTrackerApp : Application() {
 
@@ -38,16 +39,29 @@ class BankTrackerApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        // Default to Bangla on first launch if no locale is set yet
-        if (AppCompatDelegate.getApplicationLocales().isEmpty) {
-            AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags("bn"))
-        }
         syncEngine.startMonitoring()
         appScope.launch {
-            repository.ensureSampleDataSeeded()
+            repository.purgeDemoDataOnStartup()
             val settings = preferences.settingsFlow.first()
+            val currentLocales = AppCompatDelegate.getApplicationLocales()
+            if (currentLocales.isEmpty) {
+                withContext(Dispatchers.Main) {
+                    AppCompatDelegate.setApplicationLocales(
+                        LocaleListCompat.forLanguageTags(settings.language.tag)
+                    )
+                }
+            } else {
+                val activeTag = currentLocales[0]?.language
+                val matchedLang = com.example.data.local.AppLanguage.entries.firstOrNull { it.tag == activeTag }
+                if (matchedLang != null && matchedLang != settings.language) {
+                    preferences.setLanguage(matchedLang)
+                }
+            }
             if (settings.notificationsEnabled) {
-                ReminderNotificationWorker.scheduleDailyMorning(this@BankTrackerApp)
+                ReminderNotificationWorker.scheduleDailyMorning(
+                    context = this@BankTrackerApp,
+                    hourOfDay = settings.reminderHourOfDay
+                )
             }
         }
     }

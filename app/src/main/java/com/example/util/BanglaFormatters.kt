@@ -84,7 +84,20 @@ object BanglaFormatters {
 
     fun formatTaka(value: Double, isBangla: Boolean, showDecimals: Boolean = false): String {
         val decimals = if (showDecimals) 2 else 0
-        return "৳ ${formatBangladeshiNumber(value, isBangla, decimals)}"
+        val factor = if (showDecimals) 100.0 else 1.0
+        val roundedAbs = (abs(value) * factor).roundToLong()
+        val isNegative = value < 0.0 && roundedAbs > 0L
+        val formattedAbs = formatBangladeshiNumber(abs(value), isBangla, decimals)
+        return if (isNegative) "-৳ $formattedAbs" else "৳ $formattedAbs"
+    }
+
+    fun formatTakaMaybeMasked(
+        value: Double,
+        isBangla: Boolean,
+        hideBalances: Boolean,
+        showDecimals: Boolean = false
+    ): String {
+        return if (hideBalances) "৳ ••••••" else formatTaka(value, isBangla, showDecimals)
     }
 
     fun formatPercent(value: Double, isBangla: Boolean): String {
@@ -103,6 +116,28 @@ object BanglaFormatters {
         return toLocalizedDigits(raw, isBangla)
     }
 
+    fun formatDateTime(epochMillis: Long, isBangla: Boolean): String {
+        val locale = if (isBangla) Locale("bn", "BD") else Locale.ENGLISH
+        val sdf = SimpleDateFormat("dd MMM yyyy, hh:mm a", locale)
+        val raw = sdf.format(Date(epochMillis))
+        return toLocalizedDigits(raw, isBangla)
+    }
+
+    fun formatByteSize(bytes: Long, isBangla: Boolean): String {
+        val safe = bytes.coerceAtLeast(0L)
+        return when {
+            safe < 1024L -> toLocalizedDigits("$safe B", isBangla)
+            safe < 1024L * 1024L -> {
+                val kb = String.format(Locale.US, "%.1f KB", safe / 1024.0)
+                toLocalizedDigits(kb, isBangla)
+            }
+            else -> {
+                val mb = String.format(Locale.US, "%.2f MB", safe / (1024.0 * 1024.0))
+                toLocalizedDigits(mb, isBangla)
+            }
+        }
+    }
+
     fun formatShortDate(epochMillis: Long, isBangla: Boolean): String {
         val locale = if (isBangla) Locale("bn", "BD") else Locale.ENGLISH
         val sdf = SimpleDateFormat("dd MMM", locale)
@@ -116,4 +151,62 @@ object BanglaFormatters {
         val month = cal.get(Calendar.MONTH) + 1
         return String.format(Locale.US, "%04d-%02d", year, month)
     }
+
+    fun formatMonthYear(epochMillis: Long, isBangla: Boolean): String {
+        val locale = if (isBangla) Locale("bn", "BD") else Locale.ENGLISH
+        val sdf = SimpleDateFormat("MMM yyyy", locale)
+        return toLocalizedDigits(sdf.format(Date(epochMillis)), isBangla)
+    }
+
+    /**
+     * Normalizes user-entered account number (4..32 digits, ASCII letters, or hyphens)
+     * matching Firestore validation rules without truncating full account numbers.
+     */
+    fun sanitizeAccountNumber(raw: String): String {
+        val cleaned = toAsciiDigits(raw)
+            .trim()
+            .filter { it.isDigit() || it in 'A'..'Z' || it in 'a'..'z' || it == '-' }
+            .take(32)
+        return if (cleaned.length >= 4) cleaned else cleaned.padStart(4, '0')
+    }
+
+    /**
+     * Extracts the trailing 4 digits (or characters) for safe masked display on cards & SMS matching.
+     */
+    fun maskedLast4(rawAccountNumber: String): String {
+        val ascii = toAsciiDigits(rawAccountNumber).trim()
+        val digitsOnly = ascii.filter { it.isDigit() }
+        val source = if (digitsOnly.length >= 4) digitsOnly else ascii.filter { it != '-' }
+        return source.takeLast(4).padStart(4, '0')
+    }
+
+    /**
+     * Formats total tenure months into human-readable Years + Months breakdown (e.g., "৫ বছর (৬০ মাস)").
+     */
+    fun formatTenureYearsMonths(totalMonths: Int, isBangla: Boolean): String {
+        val safeMonths = totalMonths.coerceAtLeast(0)
+        val years = safeMonths / 12
+        val remMonths = safeMonths % 12
+        return if (isBangla) {
+            when {
+                years > 0 && remMonths > 0 ->
+                    "${formatInt(years, true)} বছর ${formatInt(remMonths, true)} মাস (${formatInt(safeMonths, true)} মাস)"
+                years > 0 ->
+                    "${formatInt(years, true)} বছর (${formatInt(safeMonths, true)} মাস)"
+                else ->
+                    "${formatInt(safeMonths, true)} মাস"
+            }
+        } else {
+            when {
+                years > 0 && remMonths > 0 ->
+                    "$years yr${if (years > 1) "s" else ""} $remMonths mo${if (remMonths > 1) "s" else ""} ($safeMonths mos)"
+                years > 0 ->
+                    "$years year${if (years > 1) "s" else ""} ($safeMonths months)"
+                else ->
+                    "$safeMonths month${if (safeMonths == 1) "" else "s"}"
+            }
+        }
+    }
 }
+
+

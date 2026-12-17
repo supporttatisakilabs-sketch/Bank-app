@@ -11,6 +11,7 @@ import com.example.data.local.BankTrackerDao
 import com.example.data.local.SyncConflictEntity
 import com.example.data.local.SyncStatus
 import com.example.data.local.TransactionEntity
+import com.example.data.local.maskedLast4
 import com.example.data.preferences.AppPreferences
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.DocumentSnapshot
@@ -143,6 +144,10 @@ class BankSyncEngine(
         _isSyncing.value = true
         _lastSyncError.value = null
         try {
+            // 0. Ensure multi-account isolation if another user previously signed in on this device
+            dao.deleteAccountsForOtherUsers(uid)
+            dao.deleteTransactionsForOtherUsers(uid)
+
             // 1. Upload pending accounts
             val pendingAccounts = dao.getPendingAccounts()
             for (acc in pendingAccounts) {
@@ -237,8 +242,21 @@ class BankSyncEngine(
     }
 
     private suspend fun mergeRemoteAccounts(remoteAccounts: List<FirestoreAccount>) {
+        val now = System.currentTimeMillis()
         for (remote in remoteAccounts) {
             if (remote.id.isBlank()) continue
+            val isDemo = remote.sampleAccount || remote.id.startsWith("sample-")
+            if (isDemo) {
+                if (!remote.deleted) {
+                    dao.upsertAccount(
+                        remote.toEntity(SyncStatus.PENDING_UPLOAD).copy(
+                            deleted = true,
+                            updatedAt = maxOf(now, remote.clientUpdatedAt + 1L)
+                        )
+                    )
+                }
+                continue
+            }
             val local = dao.getAccountById(remote.id)
             if (local == null) {
                 dao.upsertAccount(remote.toEntity(SyncStatus.SYNCED))
@@ -258,8 +276,21 @@ class BankSyncEngine(
     }
 
     private suspend fun mergeRemoteTransactions(remoteTxs: List<FirestoreTransaction>) {
+        val now = System.currentTimeMillis()
         for (remote in remoteTxs) {
             if (remote.id.isBlank()) continue
+            val isDemo = remote.id.startsWith("sample-") || remote.accountId.startsWith("sample-")
+            if (isDemo) {
+                if (!remote.deleted) {
+                    dao.upsertTransaction(
+                        remote.toEntity(SyncStatus.PENDING_UPLOAD).copy(
+                            deleted = true,
+                            updatedAt = maxOf(now, remote.clientUpdatedAt + 1L)
+                        )
+                    )
+                }
+                continue
+            }
             val local = dao.getTransactionById(remote.id)
             if (local == null) {
                 dao.upsertTransaction(remote.toEntity(SyncStatus.SYNCED))
@@ -288,7 +319,7 @@ class BankSyncEngine(
         val conflict = SyncConflictEntity(
             entityId = local.id,
             entityType = "ACCOUNT",
-            title = "${local.bankName} — ${local.nickname} (•••• ${local.last4Digits})",
+            title = "${local.bankName} — ${local.nickname} (•••• ${local.maskedLast4()})",
             localSummary = "${local.accountType.name} | Rate: ${local.interestRate}% | Deleted: ${local.deleted}",
             cloudSummary = "${cloudEntity.accountType.name} | Rate: ${cloudEntity.interestRate}% | Deleted: ${cloudEntity.deleted}",
             localJson = json.encodeToString(local),
@@ -324,8 +355,17 @@ class BankSyncEngine(
             if (!uid.isNullOrBlank() && isOnline()) {
                 runCatching {
                     val docRef = db.collection("users").document(uid).collection("accounts").document(local.id)
-                    docRef.update(FirestoreAccount.fromEntityUpdateMap(local.copy(updatedAt = now))).await()
-                    dao.upsertAccount(local.copy(userId = uid, syncStatus = SyncStatus.SYNCED, updatedAt = now, lastSyncedAt = now))
+                    val snap = docRef.get().await()
+                    val updatedLocal = local.copy(userId = uid, updatedAt = now)
+                    if (snap.exists()) {
+                        docRef.update(FirestoreAccount.fromEntityUpdateMap(updatedLocal)).await()
+                    } else {
+                        docRef.set(FirestoreAccount.fromEntityCreateMap(updatedLocal, uid)).await()
+                    }
+                    dao.upsertAccount(updatedLocal.copy(syncStatus = SyncStatus.SYNCED, lastSyncedAt = now))
+                }.onFailure { err ->
+                    handleFirestoreError(err, OperationType.UPDATE, "users/$uid/accounts/${local.id}")
+                    _lastSyncError.value = err.localizedMessage
                 }
             }
         } else {
@@ -335,8 +375,17 @@ class BankSyncEngine(
             if (!uid.isNullOrBlank() && isOnline()) {
                 runCatching {
                     val docRef = db.collection("users").document(uid).collection("transactions").document(local.id)
-                    docRef.update(FirestoreTransaction.fromEntityUpdateMap(local.copy(updatedAt = now))).await()
-                    dao.upsertTransaction(local.copy(userId = uid, syncStatus = SyncStatus.SYNCED, updatedAt = now, lastSyncedAt = now))
+                    val snap = docRef.get().await()
+                    val updatedLocal = local.copy(userId = uid, updatedAt = now)
+                    if (snap.exists()) {
+                        docRef.update(FirestoreTransaction.fromEntityUpdateMap(updatedLocal)).await()
+                    } else {
+                        docRef.set(FirestoreTransaction.fromEntityCreateMap(updatedLocal, uid)).await()
+                    }
+                    dao.upsertTransaction(updatedLocal.copy(syncStatus = SyncStatus.SYNCED, lastSyncedAt = now))
+                }.onFailure { err ->
+                    handleFirestoreError(err, OperationType.UPDATE, "users/$uid/transactions/${local.id}")
+                    _lastSyncError.value = err.localizedMessage
                 }
             }
         }

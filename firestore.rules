@@ -32,7 +32,7 @@ service cloud.firestore {
              data.branch is string && data.branch.size() <= 80 &&
              data.accountType in ['DPS', 'FDR', 'SAVINGS', 'CURRENT'] &&
              data.nickname is string && data.nickname.size() >= 1 && data.nickname.size() <= 60 &&
-             data.last4Digits is string && data.last4Digits.matches('^[0-9]{4}$') &&
+             data.last4Digits is string && data.last4Digits.matches('^[0-9A-Za-z\\-]{4,32}$') &&
              data.accountHolder in ['SELF', 'SPOUSE', 'CHILD', 'OTHER'] &&
              data.nomineeName is string && data.nomineeName.size() <= 80 &&
              data.interestRate is number && data.interestRate >= 0 && data.interestRate <= 50 &&
@@ -46,6 +46,7 @@ service cloud.firestore {
              data.principalAmount is number && data.principalAmount >= 0 && data.principalAmount <= 1000000000 &&
              data.autoRenewal is bool &&
              data.taxExciseRate is number && data.taxExciseRate >= 0 && data.taxExciseRate <= 100 &&
+             (!('pinned' in data) || data.pinned is bool) &&
              data.deleted is bool &&
              data.clientUpdatedAt is int && data.clientUpdatedAt >= 0 &&
              data.createdAt is timestamp && data.createdAt <= request.time &&
@@ -83,7 +84,7 @@ service cloud.firestore {
                          'accountHolder', 'nomineeName', 'interestRate', 'startDateMillis',
                          'maturityDateMillis', 'notes', 'sampleAccount', 'monthlyInstallment',
                          'tenureMonths', 'installmentDay', 'principalAmount', 'autoRenewal',
-                         'taxExciseRate', 'deleted', 'clientUpdatedAt', 'createdAt', 'updatedAt'
+                         'taxExciseRate', 'pinned', 'deleted', 'clientUpdatedAt', 'createdAt', 'updatedAt'
                        ]) &&
                        isValidAccount(incoming(), userId);
 
@@ -97,7 +98,7 @@ service cloud.firestore {
                          'accountHolder', 'nomineeName', 'interestRate', 'startDateMillis',
                          'maturityDateMillis', 'notes', 'sampleAccount', 'monthlyInstallment',
                          'tenureMonths', 'installmentDay', 'principalAmount', 'autoRenewal',
-                         'taxExciseRate', 'deleted', 'clientUpdatedAt', 'updatedAt'
+                         'taxExciseRate', 'pinned', 'deleted', 'clientUpdatedAt', 'updatedAt'
                        ]);
 
       allow delete: if isOwner(userId) && isValidId(accountId);

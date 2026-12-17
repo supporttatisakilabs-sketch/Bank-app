@@ -4,7 +4,7 @@ import android.content.Context
 import com.example.data.local.AccountEntity
 import com.example.data.local.AccountType
 import com.example.data.local.BankTrackerDao
-import com.example.data.local.SampleDataSeeder
+import com.example.data.local.DemoDataCleanup
 import com.example.data.local.SyncConflictEntity
 import com.example.data.local.SyncStatus
 import com.example.data.local.TransactionEntity
@@ -15,8 +15,12 @@ import com.example.util.BanglaFormatters
 import com.example.util.SecurityUtils
 import com.example.widget.BankTrackerWidget
 import com.example.worker.CloudSyncWorker
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import java.util.UUID
 
 class BankRepository(
@@ -25,9 +29,9 @@ class BankRepository(
     private val preferences: AppPreferences,
     private val syncEngine: BankSyncEngine
 ) {
+    private val bgSyncScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     val activeAccounts: Flow<List<AccountEntity>> = dao.observeActiveAccounts()
     val activeTransactions: Flow<List<TransactionEntity>> = dao.observeActiveTransactions()
-    val sampleAccountCount: Flow<Int> = dao.observeSampleAccountCount()
     val pendingUploadCount: Flow<Int> = dao.observePendingUploadCount()
     val conflicts: Flow<List<SyncConflictEntity>> = dao.observeConflicts()
     val conflictCount: Flow<Int> = dao.observeConflictCount()
@@ -37,33 +41,29 @@ class BankRepository(
     fun observeTransactionsForAccount(accountId: String): Flow<List<TransactionEntity>> =
         dao.observeTransactionsForAccount(accountId)
 
-    suspend fun ensureSampleDataSeeded() {
+    suspend fun purgeDemoDataOnStartup() {
         val settings = preferences.settingsFlow.first()
-        if (!settings.sampleSeeded) {
-            val existing = dao.getAllAccountsIncludingDeleted()
-            if (existing.isEmpty()) {
-                val (accounts, txs) = SampleDataSeeder.createSampleAccounts()
-                dao.upsertAccounts(accounts)
-                dao.upsertTransactions(txs)
-                BankTrackerWidget.refreshAll(context)
+        val demoCount = dao.countAnyDemoRecords()
+        if (!settings.demoPurged || demoCount > 0) {
+            val now = System.currentTimeMillis()
+            dao.deleteLocalOnlyDemoTransactions()
+            dao.softDeleteSyncedDemoTransactions(now)
+            dao.deleteLocalOnlyDemoAccounts()
+            dao.softDeleteSyncedDemoAccounts(now)
+            dao.deleteSampleConflicts()
+            preferences.markDemoPurged()
+            if (demoCount > 0) {
+                onLocalDataMutated()
             }
-            preferences.markSampleSeeded()
         }
-    }
-
-    suspend fun clearSampleData() {
-        val now = System.currentTimeMillis()
-        dao.softDeleteSampleTransactions(now)
-        dao.softDeleteSampleAccounts(now)
-        onLocalDataMutated()
     }
 
     suspend fun saveAccount(account: AccountEntity) {
         val now = System.currentTimeMillis()
-        val sanitizedLast4 = account.last4Digits.filter { it.isDigit() }.takeLast(4).padStart(4, '0')
+        val sanitizedAccountNo = BanglaFormatters.sanitizeAccountNumber(account.last4Digits)
         val updated = account.copy(
             id = account.id.ifBlank { UUID.randomUUID().toString() },
-            last4Digits = sanitizedLast4,
+            last4Digits = sanitizedAccountNo,
             syncStatus = SyncStatus.PENDING_UPLOAD,
             updatedAt = now,
             deleted = false
@@ -141,8 +141,22 @@ class BankRepository(
             createdAtMillis = now
         )
         dao.upsertTransaction(tx)
+        preferences.clearReminderSnooze(account.id)
         onLocalDataMutated()
         return true
+    }
+
+    suspend fun toggleAccountPinned(accountId: String) {
+        val existing = dao.getAccountById(accountId) ?: return
+        val now = System.currentTimeMillis()
+        dao.upsertAccount(
+            existing.copy(
+                pinned = !existing.pinned,
+                syncStatus = SyncStatus.PENDING_UPLOAD,
+                updatedAt = now
+            )
+        )
+        onLocalDataMutated()
     }
 
     suspend fun getSnapshotForBackup(): Pair<List<AccountEntity>, List<TransactionEntity>> {
@@ -151,21 +165,40 @@ class BankRepository(
 
     suspend fun restoreFromBackup(accounts: List<AccountEntity>, transactions: List<TransactionEntity>) {
         val now = System.currentTimeMillis()
-        val normalizedAccounts = accounts.map {
-            it.copy(
-                last4Digits = it.last4Digits.filter { ch -> ch.isDigit() }.takeLast(4).padStart(4, '0'),
-                syncStatus = SyncStatus.PENDING_UPLOAD,
-                updatedAt = now,
-                deleted = false
-            )
-        }
-        val normalizedTx = transactions.map {
-            it.copy(
-                syncStatus = SyncStatus.PENDING_UPLOAD,
-                updatedAt = now,
-                deleted = false
-            )
-        }
+        val (realAccounts, realTransactions) = DemoDataCleanup.filterRealAccountsAndTransactions(accounts, transactions)
+        val normalizedAccounts = realAccounts
+            .filter { it.id.isNotBlank() }
+            .map {
+                it.copy(
+                    bankName = it.bankName.trim().ifBlank { "Bank" }.take(80),
+                    branch = it.branch.trim().take(80),
+                    nickname = it.nickname.trim().ifBlank { it.bankName.trim().ifBlank { "Account" } }.take(60),
+                    last4Digits = BanglaFormatters.sanitizeAccountNumber(it.last4Digits),
+                    interestRate = it.interestRate.coerceIn(0.0, 100.0),
+                    monthlyInstallment = it.monthlyInstallment.coerceAtLeast(0.0),
+                    tenureMonths = it.tenureMonths.coerceIn(0, 600),
+                    installmentDay = it.installmentDay.coerceIn(1, 31),
+                    principalAmount = it.principalAmount.coerceAtLeast(0.0),
+                    taxExciseRate = it.taxExciseRate.coerceIn(0.0, 100.0),
+                    sampleAccount = false,
+                    syncStatus = SyncStatus.PENDING_UPLOAD,
+                    updatedAt = now,
+                    deleted = false
+                )
+            }
+        val existingIds = dao.getActiveAccountsOnce().map { it.id }.toSet()
+        val validAccountIds = existingIds + normalizedAccounts.map { it.id }
+        val normalizedTx = realTransactions
+            .filter { it.id.isNotBlank() && it.accountId in validAccountIds && it.amount > 0.0 }
+            .map {
+                it.copy(
+                    amount = it.amount.coerceAtLeast(0.01),
+                    notes = it.notes.trim().take(240),
+                    syncStatus = SyncStatus.PENDING_UPLOAD,
+                    updatedAt = now,
+                    deleted = false
+                )
+            }
         dao.upsertAccounts(normalizedAccounts)
         dao.upsertTransactions(normalizedTx)
         onLocalDataMutated()
@@ -184,6 +217,8 @@ class BankRepository(
     private suspend fun onLocalDataMutated() {
         BankTrackerWidget.refreshAll(context)
         CloudSyncWorker.enqueue(context)
-        syncEngine.syncNow()
+        bgSyncScope.launch {
+            syncEngine.syncNow()
+        }
     }
 }

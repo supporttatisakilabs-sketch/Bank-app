@@ -35,7 +35,7 @@ private val LightColors = lightColorScheme(
     error = ErrorRed,
     onError = Color.White,
     errorContainer = ErrorContainerLight,
-    onErrorContainer = Color(0xFF410002)
+    onErrorContainer = ErrorOnContainerLight
 )
 
 private val DarkColors = darkColorScheme(
@@ -57,16 +57,16 @@ private val DarkColors = darkColorScheme(
     onSurfaceVariant = Color(0xFFB5C9BF),
     outline = Color(0xFF5D7469),
     error = ErrorDark,
-    onError = Color(0xFF690005),
+    onError = Color.White,
     errorContainer = ErrorContainerDark,
-    onErrorContainer = Color(0xFFFFDAD6)
+    onErrorContainer = ErrorOnContainerDark
 )
 
 val BankTrackerShapes = Shapes(
-    small = RoundedCornerShape(10.dp),
-    medium = RoundedCornerShape(16.dp),
-    large = RoundedCornerShape(22.dp),
-    extraLarge = RoundedCornerShape(28.dp)
+    small = RoundedCornerShape(8.dp),
+    medium = RoundedCornerShape(13.dp),
+    large = RoundedCornerShape(18.dp),
+    extraLarge = RoundedCornerShape(22.dp)
 )
 
 @Composable

@@ -55,12 +55,10 @@
     <string name="home_empty_subtitle">Tap Add below to create your first DPS, FDR, Savings, or Current account.</string>
 
     <!-- Accounts Screen -->
-    <string name="accounts_search_hint">Search bank, nickname, last 4 digits…</string>
+    <string name="accounts_search_hint">Search bank, nickname, account no…</string>
     <string name="accounts_filter_all">All</string>
     <string name="accounts_filter_member">Member</string>
     <string name="accounts_filter_bank">Bank</string>
-    <string name="accounts_clear_sample">Clear Sample Data</string>
-    <string name="accounts_sample_badge">Sample</string>
     <string name="accounts_last4_masked">•••• %1$s</string>
     <string name="accounts_current_balance">Current Balance</string>
     <string name="accounts_maturity_value">Maturity Value</string>
@@ -129,12 +127,12 @@
     <!-- Account Form -->
     <string name="form_add_account">Add Bank Account</string>
     <string name="form_edit_account">Edit Bank Account</string>
-    <string name="form_bank_name">Bank Name (e.g., BRAC Bank)</string>
+    <string name="form_bank_name">Bank Name</string>
     <string name="form_branch">Branch Name</string>
     <string name="form_account_type">Account Type</string>
     <string name="form_nickname">Account Nickname</string>
-    <string name="form_last4">Last 4 Digits Only (Privacy Lock)</string>
-    <string name="form_last4_helper">Never enter your full account number. Strictly 4 digits.</string>
+    <string name="form_last4">Account Number</string>
+    <string name="form_last4_helper">Enter your full account number or last 4 digits (e.g., 1051010004821 or 4821).</string>
     <string name="form_holder">Account Holder</string>
     <string name="form_nominee">Nominee Name</string>
     <string name="form_interest_rate">Interest Rate (%)</string>
@@ -149,7 +147,7 @@
     <string name="form_notes">Notes</string>
     <string name="form_save_account">Save Account</string>
     <string name="form_error_required">Please complete all required fields.</string>
-    <string name="form_error_last4">Last 4 digits must be exactly 4 numeric digits.</string>
+    <string name="form_error_last4">Account number must be 4–32 letters, digits, or hyphens.</string>
 
     <!-- SMS Parser -->
     <string name="sms_parser_title">Smart Bank SMS Parser</string>
@@ -205,7 +203,7 @@
     <string name="settings_conflict_keep_device">Keep This Device</string>
     <string name="settings_conflict_keep_cloud">Keep Cloud</string>
 
-    <string name="settings_notifications_title">Morning Reminder Notifications (9:00 AM)</string>
+    <string name="settings_notifications_title">Daily Reminder Notifications</string>
     <string name="settings_notifications_desc">Daily alerts for upcoming DPS installments and FDR maturities</string>
     <string name="settings_notif_permission_needed">Notification permission required to deliver morning alerts.</string>
 
@@ -236,4 +234,239 @@
     <string name="widget_title">Bank Tracker</string>
     <string name="widget_next_milestone">Next: %1$s</string>
     <string name="widget_no_milestone">All installments up to date</string>
+
+    <!-- Additional Alerts, Navigation & Validation Strings -->
+    <string name="nav_go_home">Back to Home</string>
+    <string name="home_overdue_days">Overdue by %1$s day(s)</string>
+    <string name="home_alert_dps_overdue">OVERDUE DPS: %1$s (%2$s) installment of %3$s was due on day %4$s!</string>
+    <string name="home_alert_fdr_matured">MATURED FDR: %1$s matured on %2$s — please renew or withdraw!</string>
+    <string name="home_matured_badge">Matured</string>
+    <string name="accounts_overdue_badge">Overdue</string>
+    <string name="accounts_negative_balance">Overdrawn / Negative</string>
+    <string name="detail_delete_tx_title">Delete Transaction?</string>
+    <string name="detail_delete_tx_msg">This transaction will be removed from this account.</string>
+    <string name="tx_no_accounts_msg">No bank account exists yet. Please create an account first before logging a transaction.</string>
+    <string name="tx_create_account_first">Add Bank Account</string>
+    <string name="form_error_positive_amount">Enter a valid positive number.</string>
+    <string name="form_error_rate_range" formatted="false">Interest rate must be between 0% and 50%.</string>
+    <string name="form_error_tax_range" formatted="false">Tax &amp; excise rate must be between 0% and 100%.</string>
+    <string name="form_error_maturity_before_start">Maturity date cannot be earlier than start date.</string>
+    <string name="reports_negative_real_warning">Warning: Inflation is higher than your average return — real purchasing power is shrinking.</string>
+    <string name="settings_change_pin">Change PIN</string>
+    <string name="settings_sync_error">Last sync error: %1$s</string>
+    <string name="sms_default_note">SMS Entry</string>
+
+    <!-- Home Search, CTA, Goal, Auto-Maturity, Calendar, Snooze & Reinvestment -->
+    <string name="home_quick_search_hint">Quick search bank, nickname, or account no…</string>
+    <string name="home_add_account_cta">Add Bank Account</string>
+    <string name="home_paste_sms_cta">Paste Bank SMS</string>
+    <string name="home_search_results">Matching Accounts (%1$s)</string>
+    <string name="home_search_empty">No accounts match \"%1$s\"</string>
+    <string name="home_view_calendar">Calendar</string>
+    <string name="goal_title">Savings Goal</string>
+    <string name="goal_unset_desc">Set a target amount to track your total savings progress.</string>
+    <string name="goal_set_button">Set Goal</string>
+    <string name="goal_edit_button">Edit</string>
+    <string name="goal_dialog_title">Set Savings Goal</string>
+    <string name="goal_input_label">Target Amount (BDT)</string>
+    <string name="goal_clear_button">Clear Goal</string>
+    <string name="goal_remaining">Remaining: %1$s</string>
+    <string name="goal_achieved">Goal achieved! Congratulations!</string>
+    <string name="goal_progress_percent" formatted="false">%1$s%% complete</string>
+    <string name="form_auto_maturity_active">Auto-calculated from start date &amp; tenure</string>
+    <string name="form_auto_maturity_reset">Auto-calc</string>
+    <string name="home_snooze_button">Snooze</string>
+    <string name="home_snooze_3d">Remind in 3 days</string>
+    <string name="home_snooze_7d">Remind in 7 days</string>
+    <string name="home_snoozed_snack">Reminder snoozed for %1$s day(s).</string>
+    <string name="reports_monthly_flow_title">Monthly Deposit vs Withdrawal (6M)</string>
+    <string name="reports_monthly_net">Net: %1$s</string>
+    <string name="reports_monthly_no_data">Log deposits or withdrawals to track monthly cashflow.</string>
+    <string name="reports_calendar_title">Maturity &amp; DPS Calendar (90 Days)</string>
+    <string name="reports_calendar_empty">No upcoming DPS installments or FDR maturities in the next 90 days.</string>
+    <string name="reports_calendar_dps_event">DPS Installment</string>
+    <string name="reports_calendar_fdr_event">FDR Maturity</string>
+    <string name="reports_calendar_paid">Paid</string>
+    <string name="reports_calendar_today">Today</string>
+    <string name="reports_calendar_in_days">In %1$s day(s)</string>
+    <string name="reports_fdr_reinvest_title">FDR Compound Reinvestment Calculator</string>
+    <string name="reports_fdr_reinvest_cycles">Renewal Cycles: %1$s</string>
+    <string name="reports_fdr_reinvest_rate" formatted="false">Annual Interest: %1$s%% | Tax: %2$s%%</string>
+    <string name="reports_fdr_reinvest_final">Final Projected Value</string>
+    <string name="reports_fdr_reinvest_profit">Total Compound Net Profit: %1$s</string>
+    <string name="reports_fdr_reinvest_cycle_row">Cycle %1$s: %2$s → %3$s</string>
+
+    <!-- Bangladesh Bank Directory, Routing, Full Account Reveal/Copy & Bidirectional Tenure -->
+    <string name="bank_picker_title">Select Bangladesh Bank</string>
+    <string name="bank_picker_search">Search bank name, acronym (DBBL, EBL), or code…</string>
+    <string name="bank_cat_all">All</string>
+    <string name="bank_cat_state">State</string>
+    <string name="bank_cat_specialized">Specialized</string>
+    <string name="bank_cat_private">Private</string>
+    <string name="bank_cat_islamic">Islamic</string>
+    <string name="bank_cat_foreign">Foreign</string>
+    <string name="bank_picker_use_custom">Use custom bank: \"%1$s\"</string>
+    <string name="bank_picker_code_badge">Code %1$s</string>
+    <string name="branch_picker_title">Select Branch (%1$s)</string>
+    <string name="branch_picker_search">Search branch, district, or routing no…</string>
+    <string name="branch_picker_use_custom">Use custom branch: \"%1$s\"</string>
+    <string name="branch_picker_empty">No saved branches for this bank yet — type your branch name above.</string>
+    <string name="form_select_bank_cd">Open scheduled banks dropdown</string>
+    <string name="form_select_branch_cd">Open branches dropdown</string>
+    <string name="routing_verified_label">Routing No (BEFTN): %1$s</string>
+    <string name="routing_prefix_label">Bank BEFTN Prefix: %1$s (verify 9-digit branch routing on cheque leaf)</string>
+    <string name="form_tenure_years_months">Duration: %1$s</string>
+    <string name="form_tenure_from_dates">Auto-calculated from Start &amp; Maturity dates</string>
+    <string name="form_tenure_less_than_month">Maturity is less than 1 month from Start Date</string>
+    <string name="detail_account_number_label">Account Number</string>
+    <string name="detail_show_account_number">Show full account number</string>
+    <string name="detail_hide_account_number">Hide account number</string>
+    <string name="detail_copy_account_number">Copy account number</string>
+    <string name="detail_copied_account_number">Account number copied to clipboard.</string>
+
+    <!-- Compact Home Strip, Pinning & Sorting -->
+    <string name="home_action_add_short">Add A/C</string>
+    <string name="home_action_sms_short">Paste SMS</string>
+    <string name="home_action_calendar_short">Calendar</string>
+    <string name="home_pinned_title">Pinned Accounts</string>
+    <string name="home_overdue_summary_badge">%1$s Overdue • %2$s</string>
+    <string name="pin_account_cd">Pin account</string>
+    <string name="unpin_account_cd">Unpin account</string>
+    <string name="accounts_sort_pinned">Pinned</string>
+    <string name="accounts_sort_balance">Balance ↓</string>
+    <string name="accounts_sort_maturity">Maturity ↑</string>
+    <string name="accounts_sort_bank">Bank A–Z</string>
+    <string name="accounts_clear_branch">Clear branch</string>
+
+    <!-- In-Account Search/Filter & FY 2026-27 BD Excise Duty -->
+    <string name="detail_tx_search_hint">Search note, amount, date…</string>
+    <string name="detail_filter_all">All</string>
+    <string name="detail_filter_deposit">Deposit</string>
+    <string name="detail_filter_withdrawal">Withdrawal</string>
+    <string name="detail_filter_receipt">Receipt</string>
+    <string name="detail_filter_summary">%1$s shown • Net %2$s</string>
+    <string name="fdr_source_tax_only">Source Tax (%1$s%%)</string>
+    <string name="fdr_bd_excise_duty">BD Excise Duty (FY26–27)</string>
+    <string name="fdr_bd_excise_duty_annual">%1$s/yr × %2$s yr</string>
+    <string name="bd_excise_duty_free">৳ 0 (≤ 4L Exempt)</string>
+    <string name="dps_bd_excise_est">Est. Annual Excise Duty (at maturity)</string>
+
+    <!-- Bank / FDR vs DPS Comparator -->
+    <string name="reports_compare_title">Bank &amp; FDR/DPS Comparator</string>
+    <string name="reports_compare_offer_a">Offer A</string>
+    <string name="reports_compare_offer_b">Offer B</string>
+    <string name="reports_compare_amount_fdr">Principal (৳)</string>
+    <string name="reports_compare_amount_dps">Monthly (৳)</string>
+    <string name="reports_compare_tenure">Tenure (Mo)</string>
+    <string name="reports_compare_rate">Rate (%)</string>
+    <string name="reports_compare_tax">Tax (%)</string>
+    <string name="reports_compare_excise_toggle">Apply FY 2026–27 BD Excise Duty</string>
+    <string name="reports_compare_deposited">Deposited</string>
+    <string name="reports_compare_net_profit">Net Profit</string>
+    <string name="reports_compare_maturity">Maturity</string>
+    <string name="reports_compare_effective_yield">Eff. Yield</string>
+    <string name="reports_compare_winner">%1$s earns %2$s more net profit</string>
+    <string name="reports_compare_tie">Both offers yield the same net profit</string>
+
+    <!-- Executive Reports Redesign, Filters, Tax & Risk, Auto-Fill & PDF -->
+    <string name="reports_tab_overview">Overview &amp; Risk</string>
+    <string name="reports_tab_cashflow">Cashflow &amp; Dates</string>
+    <string name="reports_tab_tools">Tools &amp; PDF</string>
+    <string name="reports_filter_all_members">All Members</string>
+    <string name="reports_window_3m">3M</string>
+    <string name="reports_window_6m">6M</string>
+    <string name="reports_window_12m">12M</string>
+    <string name="reports_kpi_savings">Portfolio Balance</string>
+    <string name="reports_kpi_profit">Expected Net Profit</string>
+    <string name="reports_kpi_avg_rate">Avg. Rate %1$s%%</string>
+    <string name="reports_kpi_annual_tax_duty">Est. Tax + Duty / yr</string>
+    <string name="reports_kpi_nominee_score">Nominees: %1$s/%2$s</string>
+    <string name="reports_quick_pdf_cd">Quick export A4 PDF</string>
+    <string name="reports_tax_risk_title">Tax, BD Excise &amp; Risk</string>
+    <string name="reports_tax_annual_source">Est. Source Tax / yr</string>
+    <string name="reports_tax_annual_excise">BD Excise / yr (FY26–27)</string>
+    <string name="reports_tax_projected_total">Projected Source Tax</string>
+    <string name="reports_risk_bank_concentration_title">High Bank Concentration (%1$s%%)</string>
+    <string name="reports_risk_bank_concentration_desc">%1$s holds %2$s%% of filtered funds (&gt;50%%). Consider diversifying across banks.</string>
+    <string name="reports_risk_balanced">Bank diversification looks healthy.</string>
+    <string name="reports_risk_nominee_complete">All %1$s active accounts have nominees set.</string>
+    <string name="reports_risk_nominee_missing">%1$s account(s) missing nominee — tap to update:</string>
+    <string name="reports_cashflow_window_title">Monthly Cashflow (%1$sM)</string>
+    <string name="reports_cashflow_total_in">Total In</string>
+    <string name="reports_cashflow_total_out">Total Out</string>
+    <string name="reports_cashflow_net_total">Net</string>
+    <string name="reports_prefill_label">Load Existing Account</string>
+    <string name="reports_prefill_hint">Select an account to auto-fill values</string>
+    <string name="reports_prefill_target_a">→ Offer A</string>
+    <string name="reports_prefill_target_b">→ Offer B</string>
+    <string name="reports_prefill_target_reinvest">→ FDR Sim</string>
+    <string name="reports_prefill_empty">Add an account first to use one-tap auto-fill.</string>
+    <string name="reports_prefill_loaded">Loaded %1$s into calculator.</string>
+    <string name="reports_pdf_subtitle">Executive Emerald &amp; Gold A4 statement with KPI summary grid, bank allocation bars, and nominee table.</string>
+    <string name="reports_pdf_scope_filtered">Export selected member only (%1$s)</string>
+    <string name="reports_pdf_scope_all">Full portfolio (%1$s accounts)</string>
+
+    <!-- Settings Executive Redesign, Privacy, Banking Defaults & App Info -->
+    <string name="home_hide_balances_cd">Hide balances</string>
+    <string name="home_show_balances_cd">Show balances</string>
+    <string name="settings_profile_offline_title">Local Offline Vault</string>
+    <string name="settings_profile_offline_sub">100% offline • Sign in below for cloud sync</string>
+    <string name="settings_profile_last_sync">Last synced: %1$s</string>
+    <string name="settings_profile_never_synced">Not synced yet</string>
+    <string name="settings_badge_tx_count">%1$s Transactions</string>
+    <string name="settings_badge_pin_on">PIN Protected</string>
+    <string name="settings_badge_pin_off">PIN Off</string>
+    <string name="settings_cat_cloud_title">Profile &amp; Cloud Sync</string>
+    <string name="settings_cat_cloud_sub">Google account backup and multi-device conflict controls</string>
+    <string name="settings_sync_now">Sync Now</string>
+    <string name="settings_sync_now_success">Cloud sync completed.</string>
+    <string name="settings_cat_security_title">Security &amp; Privacy</string>
+    <string name="settings_cat_security_sub">Balance masking, screenshot guard, PIN &amp; auto-lock</string>
+    <string name="settings_hide_balances_title">Privacy Mode (Hide Balances)</string>
+    <string name="settings_hide_balances_desc">Mask taka figures across Home, Accounts, and Reports</string>
+    <string name="settings_screenshot_block_title">Screenshot &amp; Recents Protection</string>
+    <string name="settings_screenshot_block_desc">Block screenshots and hide app preview in recent apps</string>
+    <string name="settings_autolock_title">Auto-Lock Timeout</string>
+    <string name="settings_autolock_immediate">Immediate</string>
+    <string name="settings_autolock_1m">1 min</string>
+    <string name="settings_autolock_5m">5 min</string>
+    <string name="settings_lock_now">Lock Now</string>
+    <string name="settings_verify_pin_title">Verify Current PIN</string>
+    <string name="settings_verify_pin_desc">Enter your current 4-digit PIN to continue.</string>
+    <string name="settings_set_pin_confirm">Confirm 4-Digit PIN</string>
+    <string name="settings_pin_mismatch">PINs do not match. Please re-enter.</string>
+    <string name="settings_pin_updated">4-digit PIN updated successfully.</string>
+    <string name="settings_pin_disabled">PIN lock disabled.</string>
+    <string name="settings_cat_banking_title">Banking Defaults &amp; Reminders</string>
+    <string name="settings_cat_banking_sub">Default TIN source tax rate, alert schedule &amp; snoozes</string>
+    <string name="settings_default_tax_title">Default Source Tax Preset (New Accounts)</string>
+    <string name="settings_default_tax_desc">Applied automatically when creating new FDR/DPS accounts</string>
+    <string name="settings_tax_tin_10" formatted="false">TIN Submitted (10%)</string>
+    <string name="settings_tax_nontin_15" formatted="false">No TIN (15%)</string>
+    <string name="settings_reminder_time_title">Daily Reminder Time</string>
+    <string name="settings_reminder_8am">8:00 AM</string>
+    <string name="settings_reminder_9am">9:00 AM</string>
+    <string name="settings_reminder_10am">10:00 AM</string>
+    <string name="settings_reminder_8pm">8:00 PM</string>
+    <string name="settings_snooze_manager_title">Snoozed Reminders</string>
+    <string name="settings_snooze_empty">No snoozed account alerts right now.</string>
+    <string name="settings_snooze_until">Paused until %1$s</string>
+    <string name="settings_snooze_resume">Resume</string>
+    <string name="settings_snooze_clear_all">Resume All</string>
+    <string name="settings_cat_app_title">Appearance, Backup &amp; Info</string>
+    <string name="settings_cat_app_sub">Language, theme, backups &amp; local storage footprint</string>
+    <string name="settings_backup_last_label">Last JSON backup: %1$s</string>
+    <string name="settings_backup_never">No JSON backup exported yet — export a copy for safety.</string>
+    <string name="settings_backup_overdue_warn">Backup is over 30 days old. Consider saving a fresh copy.</string>
+    <string name="settings_restore_confirm_title">Restore JSON Backup?</string>
+    <string name="settings_restore_confirm_msg">Importing a backup will merge or replace matching local account and transaction records. Continue?</string>
+    <string name="settings_app_info_title">App Info &amp; Local Storage</string>
+    <string name="settings_info_version">App Version</string>
+    <string name="settings_info_db_size">Local Database Footprint</string>
+    <string name="settings_info_receipts_size">Saved Receipts (%1$s)</string>
+    <string name="settings_info_records">Active Records</string>
+    <string name="settings_info_records_val">%1$s A/C • %2$s Tx</string>
+    <string name="settings_info_bank_dir">Bangladesh Bank Directory</string>
+    <string name="settings_info_bank_dir_val">%1$s Scheduled Banks</string>
 </resources>
+

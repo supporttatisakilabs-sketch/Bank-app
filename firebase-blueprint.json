@@ -2,7 +2,7 @@
   "entities": {
     "BankAccount": {
       "title": "BankAccount",
-      "description": "User's personal or family DPS, FDR, Savings, or Current bank account metadata (never stores full account numbers).",
+      "description": "User's personal or family DPS, FDR, Savings, or Current bank account record.",
       "type": "object",
       "properties": {
         "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
@@ -10,7 +10,7 @@
         "branch": { "type": "string" },
         "accountType": { "type": "string", "enum": ["DPS", "FDR", "SAVINGS", "CURRENT"] },
         "nickname": { "type": "string" },
-        "last4Digits": { "type": "string", "description": "Strictly 4 numeric digits only." },
+        "last4Digits": { "type": "string", "description": "Account number (4 to 32 alphanumeric or hyphen characters; last 4 digits or full account number)." },
         "accountHolder": { "type": "string", "enum": ["SELF", "SPOUSE", "CHILD", "OTHER"] },
         "nomineeName": { "type": "string" },
         "interestRate": { "type": "number" },
@@ -24,6 +24,7 @@
         "principalAmount": { "type": "number" },
         "autoRenewal": { "type": "boolean" },
         "taxExciseRate": { "type": "number" },
+        "pinned": { "type": "boolean", "description": "Whether the user pinned this account to the top." },
         "deleted": { "type": "boolean" },
         "clientUpdatedAt": { "type": "integer" },
         "createdAt": { "type": "string", "format": "date-time", "description": "Submitted via FieldValue.serverTimestamp()." },

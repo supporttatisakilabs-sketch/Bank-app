@@ -21,9 +21,12 @@ import com.example.data.remote.BankSyncEngine
 import com.example.data.repository.BankRepository
 import com.example.ui.theme.ThemeMode
 import com.example.util.BackupManager
+import com.example.util.CalendarMilestoneEvent
 import com.example.util.FinancialCalculator
+import com.example.util.MonthlyCashflowItem
 import com.example.util.PdfPortfolioGenerator
 import com.example.util.PortfolioSummary
+import com.example.util.SavingsGoalProgress
 import com.example.util.SecurityUtils
 import com.example.widget.BankTrackerWidget
 import com.example.worker.ReminderNotificationWorker
@@ -47,14 +50,18 @@ data class BankTrackerUiState(
     val accounts: List<AccountEntity> = emptyList(),
     val transactions: List<TransactionEntity> = emptyList(),
     val summary: PortfolioSummary = FinancialCalculator.buildPortfolioSummary(emptyList(), emptyList()),
+    val savingsGoalProgress: SavingsGoalProgress? = null,
+    val monthlyCashflow: List<MonthlyCashflowItem> = emptyList(),
+    val calendarEvents: List<CalendarMilestoneEvent> = emptyList(),
     val settings: UserSettingsState = UserSettingsState(),
     val syncIndicator: SyncIndicatorState = SyncIndicatorState.OfflineOnly,
+    val lastSyncError: String? = null,
     val conflicts: List<SyncConflictEntity> = emptyList(),
-    val sampleAccountCount: Int = 0,
     val currentUserEmail: String? = null,
     val isSignedIn: Boolean = false,
     val isLocked: Boolean = false,
-    val incomingSharedSms: String? = null
+    val incomingSharedSms: String? = null,
+    val storageStats: SecurityUtils.StorageFootprintStats = SecurityUtils.StorageFootprintStats()
 )
 
 private fun FirebaseAuth.userFlow(): Flow<FirebaseUser?> = callbackFlow {
@@ -72,35 +79,58 @@ class BankTrackerViewModel(
 
     private val _isLocked = MutableStateFlow(false)
     private val _incomingSharedSms = MutableStateFlow<String?>(null)
+    private val _storageStats = MutableStateFlow(SecurityUtils.StorageFootprintStats())
     private var lockInitialized = false
+    @Volatile
+    private var suppressNextLock = false
+    @Volatile
+    private var lastBackgroundedMillis = 0L
+
+    init {
+        refreshStorageStats()
+    }
+
+    fun refreshStorageStats() {
+        viewModelScope.launch(Dispatchers.IO) {
+            _storageStats.value = SecurityUtils.computeStorageFootprint(appContext)
+        }
+    }
 
     private val baseDataFlow = combine(
         repository.activeAccounts,
         repository.activeTransactions,
-        preferences.settingsFlow,
-        repository.sampleAccountCount
-    ) { accounts, transactions, settings, sampleCount ->
-        Quad(accounts, transactions, settings, sampleCount)
+        preferences.settingsFlow
+    ) { accounts, transactions, settings ->
+        Triple(accounts, transactions, settings)
     }
 
     private val syncMetaFlow = combine(
         syncEngine.isSyncing,
+        syncEngine.lastSyncError,
         repository.pendingUploadCount,
         repository.conflicts,
         Firebase.auth.userFlow()
-    ) { syncing, pendingCount, conflicts, user ->
-        SyncMeta(syncing, pendingCount, conflicts, user)
+    ) { syncing, syncError, pendingCount, conflicts, user ->
+        SyncMeta(syncing, syncError, pendingCount, conflicts, user)
+    }
+
+    private val extraMetaFlow = combine(
+        _isLocked,
+        _incomingSharedSms,
+        _storageStats
+    ) { locked, sharedSms, stats ->
+        Triple(locked, sharedSms, stats)
     }
 
     val uiState: StateFlow<BankTrackerUiState> = combine(
         baseDataFlow,
         syncMetaFlow,
-        _isLocked,
-        _incomingSharedSms
-    ) { base, syncMeta, locked, sharedSms ->
+        extraMetaFlow
+    ) { base, syncMeta, extra ->
+        val (locked, sharedSms, stats) = extra
         if (!lockInitialized) {
             lockInitialized = true
-            if (base.settings.isPinLockEnabled) {
+            if (base.third.isPinLockEnabled) {
                 _isLocked.value = true
             }
         }
@@ -111,19 +141,38 @@ class BankTrackerViewModel(
             syncMeta.pendingCount > 0 -> SyncIndicatorState.OfflinePending(syncMeta.pendingCount)
             else -> SyncIndicatorState.AutoSynced
         }
-        val summary = FinancialCalculator.buildPortfolioSummary(base.accounts, base.transactions)
+        val isBangla = base.third.language.tag == "bn"
+        val summary = FinancialCalculator.buildPortfolioSummary(
+            accounts = base.first,
+            transactions = base.second,
+            isBangla = isBangla
+        )
+        val goalProgress = FinancialCalculator.calculateSavingsGoalProgress(
+            currentSavings = summary.totalSavings,
+            targetAmount = base.third.savingsGoalTarget
+        )
+        val monthlyCashflow = FinancialCalculator.calculateMonthlyCashflow(base.second, monthsBack = 6)
+        val calendarEvents = FinancialCalculator.buildUpcomingCalendarEvents(
+            accounts = base.first,
+            transactions = base.second,
+            horizonDays = 90
+        )
         BankTrackerUiState(
-            accounts = base.accounts,
-            transactions = base.transactions,
+            accounts = base.first,
+            transactions = base.second,
             summary = summary,
-            settings = base.settings,
+            savingsGoalProgress = goalProgress,
+            monthlyCashflow = monthlyCashflow,
+            calendarEvents = calendarEvents,
+            settings = base.third,
             syncIndicator = indicator,
+            lastSyncError = syncMeta.lastSyncError,
             conflicts = syncMeta.conflicts,
-            sampleAccountCount = base.sampleCount,
             currentUserEmail = syncMeta.user?.email,
             isSignedIn = syncMeta.user != null,
             isLocked = locked,
-            incomingSharedSms = sharedSms
+            incomingSharedSms = sharedSms,
+            storageStats = stats
         )
     }.stateIn(
         scope = viewModelScope,
@@ -144,13 +193,19 @@ class BankTrackerViewModel(
     fun saveAccount(account: AccountEntity, onDone: () -> Unit = {}) {
         viewModelScope.launch {
             repository.saveAccount(account)
+            refreshStorageStats()
             onDone()
         }
+    }
+
+    fun toggleAccountPinned(accountId: String) {
+        viewModelScope.launch { repository.toggleAccountPinned(accountId) }
     }
 
     fun deleteAccount(accountId: String, onDone: () -> Unit = {}) {
         viewModelScope.launch {
             repository.deleteAccount(accountId)
+            refreshStorageStats()
             onDone()
         }
     }
@@ -158,6 +213,7 @@ class BankTrackerViewModel(
     fun saveTransaction(tx: TransactionEntity, onDone: () -> Unit = {}) {
         viewModelScope.launch {
             repository.saveTransaction(tx)
+            refreshStorageStats()
             onDone()
         }
     }
@@ -165,6 +221,7 @@ class BankTrackerViewModel(
     fun deleteTransaction(txId: String, onDone: () -> Unit = {}) {
         viewModelScope.launch {
             repository.deleteTransaction(txId)
+            refreshStorageStats()
             onDone()
         }
     }
@@ -176,19 +233,29 @@ class BankTrackerViewModel(
     ) {
         viewModelScope.launch {
             val inserted = repository.markDpsInstallmentPaidThisMonth(account, noteText)
+            if (inserted) refreshStorageStats()
             onResult(inserted)
-        }
-    }
-
-    fun clearSampleData() {
-        viewModelScope.launch {
-            repository.clearSampleData()
         }
     }
 
     fun setThemeMode(mode: ThemeMode) {
         viewModelScope.launch {
             preferences.setThemeMode(mode)
+        }
+    }
+
+    fun setSavingsGoalTarget(targetAmount: Double) {
+        viewModelScope.launch {
+            preferences.setSavingsGoalTarget(targetAmount)
+        }
+    }
+
+    fun snoozeReminder(accountId: String, days: Int) {
+        viewModelScope.launch {
+            val safeDays = days.coerceIn(1, 30)
+            val untilMillis = System.currentTimeMillis() + safeDays * 86_400_000L
+            preferences.snoozeReminder(accountId, untilMillis)
+            BankTrackerWidget.refreshAll(appContext)
         }
     }
 
@@ -206,10 +273,52 @@ class BankTrackerViewModel(
         viewModelScope.launch {
             preferences.setNotificationsEnabled(enabled)
             if (enabled) {
-                ReminderNotificationWorker.scheduleDailyMorning(appContext)
+                ReminderNotificationWorker.scheduleDailyMorning(
+                    context = appContext,
+                    hourOfDay = uiState.value.settings.reminderHourOfDay
+                )
             } else {
                 ReminderNotificationWorker.cancel(appContext)
             }
+        }
+    }
+
+    fun setHideBalances(hide: Boolean) {
+        viewModelScope.launch { preferences.setHideBalances(hide) }
+    }
+
+    fun setScreenshotBlocked(blocked: Boolean) {
+        viewModelScope.launch { preferences.setScreenshotBlocked(blocked) }
+    }
+
+    fun setAutoLockTimeoutMinutes(minutes: Int) {
+        viewModelScope.launch { preferences.setAutoLockTimeoutMinutes(minutes) }
+    }
+
+    fun setDefaultSourceTaxRate(ratePercent: Double) {
+        viewModelScope.launch { preferences.setDefaultSourceTaxRate(ratePercent) }
+    }
+
+    fun setReminderHourOfDay(hour: Int) {
+        viewModelScope.launch {
+            preferences.setReminderHourOfDay(hour)
+            if (uiState.value.settings.notificationsEnabled) {
+                ReminderNotificationWorker.scheduleDailyMorning(appContext, hour)
+            }
+        }
+    }
+
+    fun clearReminderSnooze(accountId: String) {
+        viewModelScope.launch {
+            preferences.clearReminderSnooze(accountId)
+            BankTrackerWidget.refreshAll(appContext)
+        }
+    }
+
+    fun clearAllReminderSnoozes() {
+        viewModelScope.launch {
+            preferences.clearAllReminderSnoozes()
+            BankTrackerWidget.refreshAll(appContext)
         }
     }
 
@@ -234,9 +343,13 @@ class BankTrackerViewModel(
         }
     }
 
-    fun verifyPinAndUnlock(pin: String): Boolean {
+    fun verifyCurrentPin(pin: String): Boolean {
         val s = uiState.value.settings
-        val valid = SecurityUtils.verifyPin(pin, s.pinHash, s.pinSalt)
+        return SecurityUtils.verifyPin(pin, s.pinHash, s.pinSalt)
+    }
+
+    fun verifyPinAndUnlock(pin: String): Boolean {
+        val valid = verifyCurrentPin(pin)
         if (valid) _isLocked.value = false
         return valid
     }
@@ -245,9 +358,37 @@ class BankTrackerViewModel(
         _isLocked.value = false
     }
 
+    fun lockNow() {
+        if (uiState.value.settings.isPinLockEnabled) _isLocked.value = true
+    }
+
+    fun suppressNextAutoLock() {
+        suppressNextLock = true
+    }
+
+    fun onAppBackgrounded() {
+        lastBackgroundedMillis = System.currentTimeMillis()
+    }
+
     fun lockOnResumeIfConfigured() {
-        if (uiState.value.settings.isPinLockEnabled) {
+        if (suppressNextLock) {
+            suppressNextLock = false
+            return
+        }
+        val settings = uiState.value.settings
+        if (!settings.isPinLockEnabled) return
+        val timeoutMinutes = settings.autoLockTimeoutMinutes
+        val shouldLock = timeoutMinutes <= 0 ||
+            (lastBackgroundedMillis > 0L && (System.currentTimeMillis() - lastBackgroundedMillis) >= timeoutMinutes * 60_000L)
+        if (shouldLock) {
             _isLocked.value = true
+        }
+    }
+
+    fun triggerManualSync(onResult: (Result<Unit>) -> Unit = {}) {
+        viewModelScope.launch {
+            val res = syncEngine.syncNow()
+            onResult(res)
         }
     }
 
@@ -267,13 +408,25 @@ class BankTrackerViewModel(
         syncEngine.stopRemoteListeners()
     }
 
-    fun exportPdfToUri(uri: Uri, isBangla: Boolean, onResult: (Result<Unit>) -> Unit) {
+    fun exportPdfToUri(
+        uri: Uri,
+        isBangla: Boolean,
+        holderFilter: com.example.data.local.AccountHolder? = null,
+        onResult: (Result<Unit>) -> Unit
+    ) {
         viewModelScope.launch {
             val result = withContext(Dispatchers.IO) {
                 runCatching {
                     val (accounts, txs) = repository.getSnapshotForBackup()
                     appContext.contentResolver.openOutputStream(uri)?.use { out ->
-                        PdfPortfolioGenerator.writePortfolioPdf(appContext, out, accounts, txs, isBangla)
+                        PdfPortfolioGenerator.writePortfolioPdf(
+                            context = appContext,
+                            outputStream = out,
+                            accounts = accounts,
+                            transactions = txs,
+                            isBangla = isBangla,
+                            holderFilter = holderFilter
+                        )
                     } ?: error("Cannot open output stream")
                 }
             }
@@ -281,12 +434,22 @@ class BankTrackerViewModel(
         }
     }
 
-    fun generateSharePdfUri(isBangla: Boolean, onResult: (Result<Uri>) -> Unit) {
+    fun generateSharePdfUri(
+        isBangla: Boolean,
+        holderFilter: com.example.data.local.AccountHolder? = null,
+        onResult: (Result<Uri>) -> Unit
+    ) {
         viewModelScope.launch {
             val result = withContext(Dispatchers.IO) {
                 runCatching {
                     val (accounts, txs) = repository.getSnapshotForBackup()
-                    PdfPortfolioGenerator.generateShareablePdfUri(appContext, accounts, txs, isBangla)
+                    PdfPortfolioGenerator.generateShareablePdfUri(
+                        context = appContext,
+                        accounts = accounts,
+                        transactions = txs,
+                        isBangla = isBangla,
+                        holderFilter = holderFilter
+                    )
                 }
             }
             onResult(result)
@@ -317,6 +480,9 @@ class BankTrackerViewModel(
                     } ?: error("Cannot open output stream")
                 }
             }
+            if (result.isSuccess) {
+                preferences.updateLastBackupMillis(System.currentTimeMillis())
+            }
             onResult(result)
         }
     }
@@ -332,19 +498,14 @@ class BankTrackerViewModel(
                     payload.accounts.size to payload.transactions.size
                 }
             }
+            refreshStorageStats()
             onResult(result)
         }
     }
 
-    private data class Quad(
-        val accounts: List<AccountEntity>,
-        val transactions: List<TransactionEntity>,
-        val settings: UserSettingsState,
-        val sampleCount: Int
-    )
-
     private data class SyncMeta(
         val syncing: Boolean,
+        val lastSyncError: String?,
         val pendingCount: Int,
         val conflicts: List<SyncConflictEntity>,
         val user: FirebaseUser?

@@ -9,10 +9,10 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface BankTrackerDao {
 
-    @Query("SELECT * FROM accounts WHERE is_deleted = 0 ORDER BY updatedAt DESC")
+    @Query("SELECT * FROM accounts WHERE is_deleted = 0 ORDER BY pinned DESC, updatedAt DESC")
     fun observeActiveAccounts(): Flow<List<AccountEntity>>
 
-    @Query("SELECT * FROM accounts WHERE is_deleted = 0 ORDER BY updatedAt DESC")
+    @Query("SELECT * FROM accounts WHERE is_deleted = 0 ORDER BY pinned DESC, updatedAt DESC")
     suspend fun getActiveAccountsOnce(): List<AccountEntity>
 
     @Query("SELECT * FROM accounts")
@@ -73,19 +73,41 @@ interface BankTrackerDao {
     suspend fun softDeleteTransactionsForAccount(accountId: String, nowMillis: Long)
 
     @Query(
-        "UPDATE accounts SET is_deleted = 1, syncStatus = 'PENDING_UPLOAD', updatedAt = :nowMillis " +
-            "WHERE sampleAccount = 1 AND is_deleted = 0"
+        "SELECT (SELECT COUNT(*) FROM accounts WHERE sampleAccount = 1 OR id LIKE 'sample-%') + " +
+            "(SELECT COUNT(*) FROM transactions WHERE id LIKE 'sample-%' OR accountId IN (SELECT id FROM accounts WHERE sampleAccount = 1 OR id LIKE 'sample-%'))"
     )
-    suspend fun softDeleteSampleAccounts(nowMillis: Long)
+    suspend fun countAnyDemoRecords(): Int
+
+    @Query(
+        "DELETE FROM transactions WHERE " +
+            "(id LIKE 'sample-%' OR accountId IN (SELECT id FROM accounts WHERE sampleAccount = 1 OR id LIKE 'sample-%')) " +
+            "AND lastSyncedAt = 0 AND userId = ''"
+    )
+    suspend fun deleteLocalOnlyDemoTransactions()
 
     @Query(
         "UPDATE transactions SET is_deleted = 1, syncStatus = 'PENDING_UPLOAD', updatedAt = :nowMillis " +
-            "WHERE is_deleted = 0 AND accountId IN (SELECT id FROM accounts WHERE sampleAccount = 1)"
+            "WHERE is_deleted = 0 AND " +
+            "(id LIKE 'sample-%' OR accountId IN (SELECT id FROM accounts WHERE sampleAccount = 1 OR id LIKE 'sample-%')) " +
+            "AND (lastSyncedAt > 0 OR userId != '')"
     )
-    suspend fun softDeleteSampleTransactions(nowMillis: Long)
+    suspend fun softDeleteSyncedDemoTransactions(nowMillis: Long)
 
-    @Query("SELECT COUNT(*) FROM accounts WHERE sampleAccount = 1 AND is_deleted = 0")
-    fun observeSampleAccountCount(): Flow<Int>
+    @Query(
+        "DELETE FROM accounts WHERE (sampleAccount = 1 OR id LIKE 'sample-%') " +
+            "AND lastSyncedAt = 0 AND userId = ''"
+    )
+    suspend fun deleteLocalOnlyDemoAccounts()
+
+    @Query(
+        "UPDATE accounts SET is_deleted = 1, syncStatus = 'PENDING_UPLOAD', updatedAt = :nowMillis " +
+            "WHERE is_deleted = 0 AND (sampleAccount = 1 OR id LIKE 'sample-%') " +
+            "AND (lastSyncedAt > 0 OR userId != '')"
+    )
+    suspend fun softDeleteSyncedDemoAccounts(nowMillis: Long)
+
+    @Query("DELETE FROM sync_conflicts WHERE entityId LIKE 'sample-%'")
+    suspend fun deleteSampleConflicts()
 
     @Query(
         "SELECT (SELECT COUNT(*) FROM accounts WHERE syncStatus = 'PENDING_UPLOAD') + " +
@@ -108,4 +130,10 @@ interface BankTrackerDao {
 
     @Query("DELETE FROM sync_conflicts")
     suspend fun clearAllConflicts()
+
+    @Query("DELETE FROM accounts WHERE userId != '' AND userId != :activeUid")
+    suspend fun deleteAccountsForOtherUsers(activeUid: String)
+
+    @Query("DELETE FROM transactions WHERE userId != '' AND userId != :activeUid")
+    suspend fun deleteTransactionsForOtherUsers(activeUid: String)
 }

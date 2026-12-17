@@ -35,6 +35,7 @@ function validAccountPayload(uid, now) {
     principalAmount: 0,
     autoRenewal: false,
     taxExciseRate: 10,
+    pinned: false,
     deleted: false,
     clientUpdatedAt: 1700000001000,
     createdAt: now,
@@ -109,6 +110,7 @@ test("Authenticated owner: valid Kotlin account & transaction create, list, upda
     aliceDb.collection("users").doc(ALICE_UID).collection("accounts").doc("acc_1")
       .update({
         nickname: "Updated DPS",
+        pinned: true,
         clientUpdatedAt: 1700000005000,
         updatedAt: new Date(Date.now() - 500),
       })
@@ -124,14 +126,28 @@ test("Authenticated owner: valid Kotlin account & transaction create, list, upda
   );
 });
 
-test("Rejects invalid last4Digits, extra @DocumentId id field, future timestamps, and immutable createdAt change", async () => {
+test("Accepts valid full account numbers (4..32 chars) and rejects invalid numbers, extra @DocumentId id field, future timestamps, and immutable createdAt change", async () => {
   const aliceDb = testEnv.authenticatedContext(ALICE_UID).firestore();
   const past = new Date(Date.now() - 5000);
 
-  // Full account number (>4 digits) must be rejected
-  const fullAccPayload = { ...validAccountPayload(ALICE_UID, past), last4Digits: "1234567890" };
+  // Full 13-digit & hyphenated account numbers must succeed
+  const fullAccPayload = { ...validAccountPayload(ALICE_UID, past), last4Digits: "0101-1210004821" };
+  await assertSucceeds(
+    aliceDb.collection("users").doc(ALICE_UID).collection("accounts").doc("acc_full1").set(fullAccPayload)
+  );
+
+  // Too short (<4 chars) or special characters must be rejected
+  const shortAccPayload = { ...validAccountPayload(ALICE_UID, past), last4Digits: "123" };
   await assertFails(
-    aliceDb.collection("users").doc(ALICE_UID).collection("accounts").doc("acc_bad1").set(fullAccPayload)
+    aliceDb.collection("users").doc(ALICE_UID).collection("accounts").doc("acc_bad_short").set(shortAccPayload)
+  );
+  const badCharsPayload = { ...validAccountPayload(ALICE_UID, past), last4Digits: "1234!@#$" };
+  await assertFails(
+    aliceDb.collection("users").doc(ALICE_UID).collection("accounts").doc("acc_bad_chars").set(badCharsPayload)
+  );
+  const badPinnedPayload = { ...validAccountPayload(ALICE_UID, past), pinned: "yes" };
+  await assertFails(
+    aliceDb.collection("users").doc(ALICE_UID).collection("accounts").doc("acc_bad_pin").set(badPinnedPayload)
   );
 
   // Ghost @DocumentId id field must be rejected

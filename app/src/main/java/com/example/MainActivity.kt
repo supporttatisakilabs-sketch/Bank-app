@@ -2,6 +2,7 @@ package com.example
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.WindowManager
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -25,11 +26,11 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ReceiptLong
 import androidx.compose.material.icons.filled.AccountBalance
 import androidx.compose.material.icons.filled.AddCircle
 import androidx.compose.material.icons.filled.Assessment
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.ReceiptLong
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Sms
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -58,11 +59,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -81,6 +84,7 @@ import com.example.ui.screens.SmsParserScreen
 import com.example.ui.screens.TransactionFormScreen
 import com.example.ui.theme.BankTrackerTheme
 import com.example.ui.viewmodel.BankTrackerViewModel
+import com.example.util.BanglaFormatters
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 
@@ -123,6 +127,14 @@ class MainActivity : AppCompatActivity() {
                 }
             }
 
+            LaunchedEffect(uiState.settings.screenshotBlocked) {
+                if (uiState.settings.screenshotBlocked) {
+                    window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                } else {
+                    window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                }
+            }
+
             val isBangla = uiState.settings.language == AppLanguage.BN
 
             BankTrackerTheme(themeMode = uiState.settings.themeMode) {
@@ -160,14 +172,19 @@ class MainActivity : AppCompatActivity() {
 
     override fun onStop() {
         super.onStop()
-        wasStopped = true
+        if (!isChangingConfigurations) {
+            wasStopped = true
+            viewModelRef?.onAppBackgrounded()
+        }
     }
 
     override fun onStart() {
         super.onStart()
         if (wasStopped) {
             wasStopped = false
-            viewModelRef?.lockOnResumeIfConfigured()
+            if (!isChangingConfigurations) {
+                viewModelRef?.lockOnResumeIfConfigured()
+            }
         }
     }
 
@@ -230,6 +247,28 @@ private fun BankTrackerRoot(
 
     val dupMonthMsg = stringResource(R.string.dps_duplicate_month_msg)
     val paidLabel = stringResource(R.string.dps_mark_month_paid)
+    val smsDefaultNote = stringResource(R.string.sms_default_note)
+
+    val goHome: () -> Unit = {
+        if (!navController.popBackStack<AppRoute.Home>(inclusive = false)) {
+            navController.navigate(AppRoute.Home) {
+                launchSingleTop = true
+            }
+        }
+    }
+    val navigateTopLevel: (AppRoute) -> Unit = { route ->
+        if (route == AppRoute.Home) {
+            goHome()
+        } else {
+            navController.navigate(route) {
+                popUpTo(navController.graph.findStartDestination().id) {
+                    saveState = true
+                }
+                launchSingleTop = true
+                restoreState = true
+            }
+        }
+    }
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val useNavRail = maxWidth >= 600.dp
@@ -241,57 +280,33 @@ private fun BankTrackerRoot(
                 ) {
                     NavigationRailItem(
                         selected = currentDest?.hasRoute<AppRoute.Home>() == true,
-                        onClick = {
-                            navController.navigate(AppRoute.Home) {
-                                popUpTo(AppRoute.Home) { saveState = true }
-                                launchSingleTop = true
-                                restoreState = true
-                            }
-                        },
-                        icon = { Icon(Icons.Default.Home, contentDescription = stringResource(R.string.nav_home)) },
-                        label = { Text(stringResource(R.string.nav_home)) }
+                        onClick = goHome,
+                        icon = { Icon(Icons.Default.Home, contentDescription = stringResource(R.string.nav_home), modifier = Modifier.size(20.dp)) },
+                        label = { Text(stringResource(R.string.nav_home), style = MaterialTheme.typography.labelSmall) }
                     )
                     NavigationRailItem(
                         selected = currentDest?.hasRoute<AppRoute.Accounts>() == true,
-                        onClick = {
-                            navController.navigate(AppRoute.Accounts) {
-                                popUpTo(AppRoute.Home) { saveState = true }
-                                launchSingleTop = true
-                                restoreState = true
-                            }
-                        },
-                        icon = { Icon(Icons.Default.AccountBalance, contentDescription = stringResource(R.string.nav_accounts)) },
-                        label = { Text(stringResource(R.string.nav_accounts)) }
+                        onClick = { navigateTopLevel(AppRoute.Accounts) },
+                        icon = { Icon(Icons.Default.AccountBalance, contentDescription = stringResource(R.string.nav_accounts), modifier = Modifier.size(20.dp)) },
+                        label = { Text(stringResource(R.string.nav_accounts), style = MaterialTheme.typography.labelSmall) }
                     )
                     NavigationRailItem(
                         selected = false,
                         onClick = { showAddSheet = true },
-                        icon = { Icon(Icons.Default.AddCircle, contentDescription = stringResource(R.string.nav_add)) },
-                        label = { Text(stringResource(R.string.nav_add)) }
+                        icon = { Icon(Icons.Default.AddCircle, contentDescription = stringResource(R.string.nav_add), modifier = Modifier.size(20.dp)) },
+                        label = { Text(stringResource(R.string.nav_add), style = MaterialTheme.typography.labelSmall) }
                     )
                     NavigationRailItem(
                         selected = currentDest?.hasRoute<AppRoute.Reports>() == true,
-                        onClick = {
-                            navController.navigate(AppRoute.Reports) {
-                                popUpTo(AppRoute.Home) { saveState = true }
-                                launchSingleTop = true
-                                restoreState = true
-                            }
-                        },
-                        icon = { Icon(Icons.Default.Assessment, contentDescription = stringResource(R.string.nav_reports)) },
-                        label = { Text(stringResource(R.string.nav_reports)) }
+                        onClick = { navigateTopLevel(AppRoute.Reports) },
+                        icon = { Icon(Icons.Default.Assessment, contentDescription = stringResource(R.string.nav_reports), modifier = Modifier.size(20.dp)) },
+                        label = { Text(stringResource(R.string.nav_reports), style = MaterialTheme.typography.labelSmall) }
                     )
                     NavigationRailItem(
                         selected = currentDest?.hasRoute<AppRoute.Settings>() == true,
-                        onClick = {
-                            navController.navigate(AppRoute.Settings) {
-                                popUpTo(AppRoute.Home) { saveState = true }
-                                launchSingleTop = true
-                                restoreState = true
-                            }
-                        },
-                        icon = { Icon(Icons.Default.Settings, contentDescription = stringResource(R.string.nav_settings)) },
-                        label = { Text(stringResource(R.string.nav_settings)) }
+                        onClick = { navigateTopLevel(AppRoute.Settings) },
+                        icon = { Icon(Icons.Default.Settings, contentDescription = stringResource(R.string.nav_settings), modifier = Modifier.size(20.dp)) },
+                        label = { Text(stringResource(R.string.nav_settings), style = MaterialTheme.typography.labelSmall) }
                     )
                 }
             }
@@ -307,28 +322,16 @@ private fun BankTrackerRoot(
                         ) {
                             NavigationBarItem(
                                 selected = currentDest?.hasRoute<AppRoute.Home>() == true,
-                                onClick = {
-                                    navController.navigate(AppRoute.Home) {
-                                        popUpTo(AppRoute.Home) { saveState = true }
-                                        launchSingleTop = true
-                                        restoreState = true
-                                    }
-                                },
-                                icon = { Icon(Icons.Default.Home, contentDescription = stringResource(R.string.nav_home)) },
-                                label = { Text(stringResource(R.string.nav_home), maxLines = 1) },
+                                onClick = goHome,
+                                icon = { Icon(Icons.Default.Home, contentDescription = stringResource(R.string.nav_home), modifier = Modifier.size(20.dp)) },
+                                label = { Text(stringResource(R.string.nav_home), style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                                 modifier = Modifier.testTag("nav_tab_home")
                             )
                             NavigationBarItem(
                                 selected = currentDest?.hasRoute<AppRoute.Accounts>() == true,
-                                onClick = {
-                                    navController.navigate(AppRoute.Accounts) {
-                                        popUpTo(AppRoute.Home) { saveState = true }
-                                        launchSingleTop = true
-                                        restoreState = true
-                                    }
-                                },
-                                icon = { Icon(Icons.Default.AccountBalance, contentDescription = stringResource(R.string.nav_accounts)) },
-                                label = { Text(stringResource(R.string.nav_accounts), maxLines = 1) },
+                                onClick = { navigateTopLevel(AppRoute.Accounts) },
+                                icon = { Icon(Icons.Default.AccountBalance, contentDescription = stringResource(R.string.nav_accounts), modifier = Modifier.size(20.dp)) },
+                                label = { Text(stringResource(R.string.nav_accounts), style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                                 modifier = Modifier.testTag("nav_tab_accounts")
                             )
                             NavigationBarItem(
@@ -338,36 +341,25 @@ private fun BankTrackerRoot(
                                     Icon(
                                         Icons.Default.AddCircle,
                                         contentDescription = stringResource(R.string.nav_add),
-                                        tint = MaterialTheme.colorScheme.primary
+                                        tint = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.size(22.dp)
                                     )
                                 },
-                                label = { Text(stringResource(R.string.nav_add), maxLines = 1) },
+                                label = { Text(stringResource(R.string.nav_add), style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                                 modifier = Modifier.testTag("nav_tab_add")
                             )
                             NavigationBarItem(
                                 selected = currentDest?.hasRoute<AppRoute.Reports>() == true,
-                                onClick = {
-                                    navController.navigate(AppRoute.Reports) {
-                                        popUpTo(AppRoute.Home) { saveState = true }
-                                        launchSingleTop = true
-                                        restoreState = true
-                                    }
-                                },
-                                icon = { Icon(Icons.Default.Assessment, contentDescription = stringResource(R.string.nav_reports)) },
-                                label = { Text(stringResource(R.string.nav_reports), maxLines = 1) },
+                                onClick = { navigateTopLevel(AppRoute.Reports) },
+                                icon = { Icon(Icons.Default.Assessment, contentDescription = stringResource(R.string.nav_reports), modifier = Modifier.size(20.dp)) },
+                                label = { Text(stringResource(R.string.nav_reports), style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                                 modifier = Modifier.testTag("nav_tab_reports")
                             )
                             NavigationBarItem(
                                 selected = currentDest?.hasRoute<AppRoute.Settings>() == true,
-                                onClick = {
-                                    navController.navigate(AppRoute.Settings) {
-                                        popUpTo(AppRoute.Home) { saveState = true }
-                                        launchSingleTop = true
-                                        restoreState = true
-                                    }
-                                },
-                                icon = { Icon(Icons.Default.Settings, contentDescription = stringResource(R.string.nav_settings)) },
-                                label = { Text(stringResource(R.string.nav_settings), maxLines = 1) },
+                                onClick = { navigateTopLevel(AppRoute.Settings) },
+                                icon = { Icon(Icons.Default.Settings, contentDescription = stringResource(R.string.nav_settings), modifier = Modifier.size(20.dp)) },
+                                label = { Text(stringResource(R.string.nav_settings), style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                                 modifier = Modifier.testTag("nav_tab_settings")
                             )
                         }
@@ -388,17 +380,33 @@ private fun BankTrackerRoot(
                             .widthIn(max = 840.dp)
                     ) {
                         composable<AppRoute.Home> {
+                            val snoozeMsgTemplate = stringResource(R.string.home_snoozed_snack)
                             HomeScreen(
                                 uiState = uiState,
                                 isBangla = isBangla,
-                                onSyncPillClick = { navController.navigate(AppRoute.Settings) },
+                                onSyncPillClick = { navigateTopLevel(AppRoute.Settings) },
                                 onAccountClick = { id -> navController.navigate(AppRoute.AccountDetail(id)) },
+                                onAddAccountClick = { navController.navigate(AppRoute.AccountForm()) },
+                                onPasteSmsClick = { navController.navigate(AppRoute.SmsParser()) },
+                                onOpenReportsCalendar = { navigateTopLevel(AppRoute.Reports) },
+                                onSetSavingsGoal = { target -> vm.setSavingsGoalTarget(target) },
+                                onSnoozeReminder = { accountId, days ->
+                                    vm.snoozeReminder(accountId, days)
+                                    val msg = String.format(
+                                        snoozeMsgTemplate,
+                                        BanglaFormatters.formatInt(days, isBangla)
+                                    )
+                                    scope.launch { snackbarHostState.showSnackbar(msg) }
+                                },
                                 onQuickMarkDpsPaid = { account ->
                                     vm.markDpsInstallmentPaidThisMonth(account, paidLabel) { inserted ->
                                         if (!inserted) {
                                             scope.launch { snackbarHostState.showSnackbar(dupMonthMsg) }
                                         }
                                     }
+                                },
+                                onToggleHideBalances = {
+                                    vm.setHideBalances(!uiState.settings.hideBalances)
                                 }
                             )
                         }
@@ -408,7 +416,8 @@ private fun BankTrackerRoot(
                                 uiState = uiState,
                                 isBangla = isBangla,
                                 onAccountClick = { id -> navController.navigate(AppRoute.AccountDetail(id)) },
-                                onClearSampleData = { vm.clearSampleData() }
+                                onAddAccountClick = { navController.navigate(AppRoute.AccountForm()) },
+                                onTogglePinned = vm::toggleAccountPinned
                             )
                         }
 
@@ -416,8 +425,10 @@ private fun BankTrackerRoot(
                             ReportsScreen(
                                 uiState = uiState,
                                 isBangla = isBangla,
+                                onAccountClick = { id -> navController.navigate(AppRoute.AccountDetail(id)) },
                                 onExportPdfToUri = vm::exportPdfToUri,
                                 onGenerateSharePdfUri = vm::generateSharePdfUri,
+                                onSuppressAutoLock = vm::suppressNextAutoLock,
                                 onShowMessage = { msg -> scope.launch { snackbarHostState.showSnackbar(msg) } }
                             )
                         }
@@ -429,15 +440,26 @@ private fun BankTrackerRoot(
                                 onLanguageChange = vm::setLanguage,
                                 onThemeModeChange = vm::setThemeMode,
                                 onNotificationsChange = vm::setNotificationsEnabled,
+                                onReminderHourChange = vm::setReminderHourOfDay,
+                                onClearSnooze = vm::clearReminderSnooze,
+                                onClearAllSnoozes = vm::clearAllReminderSnoozes,
+                                onHideBalancesChange = vm::setHideBalances,
+                                onScreenshotBlockedChange = vm::setScreenshotBlocked,
+                                onAutoLockTimeoutChange = vm::setAutoLockTimeoutMinutes,
+                                onDefaultTaxRateChange = vm::setDefaultSourceTaxRate,
+                                onVerifyCurrentPin = vm::verifyCurrentPin,
                                 onSetPin = vm::setPin,
                                 onDisablePin = vm::disablePin,
+                                onLockNow = vm::lockNow,
                                 onBiometricChange = vm::setBiometricEnabled,
+                                onManualSync = vm::triggerManualSync,
                                 onBeforeSignOut = vm::stopRemoteListenersBeforeSignOut,
                                 onResolveConflictKeepLocal = vm::resolveConflictKeepLocal,
                                 onResolveConflictKeepCloud = vm::resolveConflictKeepCloud,
                                 onExportCsv = vm::exportCsvToUri,
                                 onExportJson = vm::exportJsonToUri,
                                 onImportJson = vm::importJsonFromUri,
+                                onSuppressAutoLock = vm::suppressNextAutoLock,
                                 onShowMessage = { msg -> scope.launch { snackbarHostState.showSnackbar(msg) } }
                             )
                         }
@@ -450,7 +472,9 @@ private fun BankTrackerRoot(
                                 account = account,
                                 transactions = accountTx,
                                 isBangla = isBangla,
+                                hideBalances = uiState.settings.hideBalances,
                                 onBack = { navController.popBackStack() },
+                                onGoHome = goHome,
                                 onEditAccount = { id -> navController.navigate(AppRoute.AccountForm(id)) },
                                 onDeleteAccount = { id ->
                                     vm.deleteAccount(id) { navController.popBackStack() }
@@ -464,7 +488,8 @@ private fun BankTrackerRoot(
                                 onDeleteTransaction = { txId -> vm.deleteTransaction(txId) },
                                 onMarkDpsMonthPaid = { acc, note, cb ->
                                     vm.markDpsInstallmentPaidThisMonth(acc, note, cb)
-                                }
+                                },
+                                onTogglePinned = vm::toggleAccountPinned
                             )
                         }
 
@@ -476,7 +501,9 @@ private fun BankTrackerRoot(
                             AccountFormScreen(
                                 existingAccount = existing,
                                 isBangla = isBangla,
+                                defaultTaxRate = uiState.settings.defaultSourceTaxRate,
                                 onBack = { navController.popBackStack() },
+                                onGoHome = goHome,
                                 onSave = { entity ->
                                     vm.saveAccount(entity) { navController.popBackStack() }
                                 }
@@ -500,8 +527,15 @@ private fun BankTrackerRoot(
                                 initialNotes = route.draftNotes,
                                 isBangla = isBangla,
                                 onBack = { navController.popBackStack() },
+                                onGoHome = goHome,
+                                onCreateAccountFirst = { navController.navigate(AppRoute.AccountForm()) },
+                                onSuppressAutoLock = vm::suppressNextAutoLock,
                                 onSave = { tx ->
-                                    vm.saveTransaction(tx) { navController.popBackStack() }
+                                    vm.saveTransaction(tx) {
+                                        if (!navController.popBackStack<AppRoute.SmsParser>(inclusive = true)) {
+                                            navController.popBackStack()
+                                        }
+                                    }
                                 }
                             )
                         }
@@ -513,13 +547,14 @@ private fun BankTrackerRoot(
                                 initialSmsText = route.initialText,
                                 isBangla = isBangla,
                                 onBack = { navController.popBackStack() },
+                                onGoHome = goHome,
                                 onOpenDraftTransaction = { draft ->
                                     navController.navigate(
                                         AppRoute.TransactionForm(
                                             accountId = draft.matchedAccount?.id,
                                             draftAmount = draft.amount,
                                             draftType = draft.transactionType.name,
-                                            draftNotes = "SMS"
+                                            draftNotes = smsDefaultNote
                                         )
                                     )
                                 }
@@ -577,7 +612,7 @@ private fun BankTrackerRoot(
                     supportingContent = { Text(stringResource(R.string.add_menu_tx_desc)) },
                     leadingContent = {
                         Icon(
-                            Icons.Default.ReceiptLong,
+                            Icons.AutoMirrored.Filled.ReceiptLong,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary
                         )
