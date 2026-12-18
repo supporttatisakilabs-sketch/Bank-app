@@ -2,6 +2,7 @@ package com.example.data.repository
 
 import android.content.Context
 import com.example.data.local.AccountEntity
+import com.example.data.local.AccountStatus
 import com.example.data.local.AccountType
 import com.example.data.local.BankTrackerDao
 import com.example.data.local.DemoDataCleanup
@@ -12,6 +13,7 @@ import com.example.data.local.TransactionType
 import com.example.data.preferences.AppPreferences
 import com.example.data.remote.BankSyncEngine
 import com.example.util.BanglaFormatters
+import com.example.util.FinancialCalculator
 import com.example.util.SecurityUtils
 import com.example.widget.BankTrackerWidget
 import com.example.worker.CloudSyncWorker
@@ -152,6 +154,116 @@ class BankRepository(
         dao.upsertAccount(
             existing.copy(
                 pinned = !existing.pinned,
+                syncStatus = SyncStatus.PENDING_UPLOAD,
+                updatedAt = now
+            )
+        )
+        onLocalDataMutated()
+    }
+
+    suspend fun renewAccount(
+        sourceAccountId: String,
+        targetType: AccountType,
+        newPrincipalOrInstallment: Double,
+        newInterestRate: Double,
+        newTenureMonths: Int,
+        newStartDateMillis: Long,
+        newAutoRenewal: Boolean,
+        renewalNote: String
+    ): String? {
+        val existing = dao.getAccountById(sourceAccountId) ?: return null
+        val now = System.currentTimeMillis()
+        val safeTenure = newTenureMonths.coerceIn(1, 600)
+        val newMaturity = FinancialCalculator.calculateAutoMaturityDateMillis(newStartDateMillis, safeTenure)
+        val newAccountId = UUID.randomUUID().toString()
+
+        val closedOld = existing.copy(
+            status = AccountStatus.CLOSED,
+            closedAtMillis = now,
+            pinned = false,
+            syncStatus = SyncStatus.PENDING_UPLOAD,
+            updatedAt = now
+        )
+        val renewedAccount = AccountEntity(
+            id = newAccountId,
+            userId = existing.userId,
+            bankName = existing.bankName,
+            branch = existing.branch,
+            accountType = targetType,
+            nickname = existing.nickname,
+            last4Digits = existing.last4Digits,
+            accountHolder = existing.accountHolder,
+            nomineeName = existing.nomineeName,
+            interestRate = newInterestRate.coerceIn(0.0, 50.0),
+            startDateMillis = newStartDateMillis,
+            maturityDateMillis = newMaturity,
+            notes = renewalNote.trim().take(500),
+            sampleAccount = false,
+            monthlyInstallment = if (targetType == AccountType.DPS) newPrincipalOrInstallment.coerceAtLeast(0.0) else 0.0,
+            tenureMonths = safeTenure,
+            installmentDay = existing.installmentDay,
+            principalAmount = if (targetType == AccountType.FDR) newPrincipalOrInstallment.coerceAtLeast(0.0) else 0.0,
+            autoRenewal = newAutoRenewal,
+            taxExciseRate = existing.taxExciseRate,
+            pinned = existing.pinned,
+            status = AccountStatus.ACTIVE,
+            closedAtMillis = 0L,
+            renewalCount = existing.renewalCount + 1,
+            syncStatus = SyncStatus.PENDING_UPLOAD,
+            updatedAt = now,
+            createdAtMillis = now
+        )
+        dao.upsertAccounts(listOf(closedOld, renewedAccount))
+        preferences.clearReminderSnooze(sourceAccountId)
+        onLocalDataMutated()
+        return newAccountId
+    }
+
+    suspend fun encashAndCloseAccount(
+        accountId: String,
+        finalPayoutAmount: Double,
+        closingDateMillis: Long,
+        noteText: String
+    ): Boolean {
+        val existing = dao.getAccountById(accountId) ?: return false
+        val now = System.currentTimeMillis()
+        dao.upsertAccount(
+            existing.copy(
+                status = AccountStatus.CLOSED,
+                closedAtMillis = closingDateMillis,
+                pinned = false,
+                syncStatus = SyncStatus.PENDING_UPLOAD,
+                updatedAt = now
+            )
+        )
+        if (finalPayoutAmount > 0.0) {
+            dao.upsertTransaction(
+                TransactionEntity(
+                    id = UUID.randomUUID().toString(),
+                    accountId = existing.id,
+                    userId = existing.userId,
+                    txType = TransactionType.WITHDRAWAL,
+                    amount = finalPayoutAmount,
+                    transactionDateMillis = closingDateMillis,
+                    notes = noteText.trim().take(240),
+                    syncStatus = SyncStatus.PENDING_UPLOAD,
+                    updatedAt = now,
+                    createdAtMillis = now
+                )
+            )
+        }
+        preferences.clearReminderSnooze(accountId)
+        onLocalDataMutated()
+        return true
+    }
+
+    suspend fun reopenAccount(accountId: String) {
+        val existing = dao.getAccountById(accountId) ?: return
+        val now = System.currentTimeMillis()
+        dao.upsertAccount(
+            existing.copy(
+                status = AccountStatus.ACTIVE,
+                closedAtMillis = 0L,
                 syncStatus = SyncStatus.PENDING_UPLOAD,
                 updatedAt = now
             )

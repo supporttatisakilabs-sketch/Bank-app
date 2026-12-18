@@ -11,6 +11,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.BankTrackerApp
 import com.example.data.local.AccountEntity
+import com.example.data.local.AccountType
 import com.example.data.local.AppLanguage
 import com.example.data.local.SyncConflictEntity
 import com.example.data.local.SyncIndicatorState
@@ -24,6 +25,8 @@ import com.example.util.BackupManager
 import com.example.util.CalendarMilestoneEvent
 import com.example.util.FinancialCalculator
 import com.example.util.MonthlyCashflowItem
+import com.example.util.MonthlyDepositPulse
+import com.example.util.MonthlyPulseAndPaymentCard
 import com.example.util.PdfPortfolioGenerator
 import com.example.util.PortfolioSummary
 import com.example.util.SavingsGoalProgress
@@ -50,6 +53,7 @@ data class BankTrackerUiState(
     val accounts: List<AccountEntity> = emptyList(),
     val transactions: List<TransactionEntity> = emptyList(),
     val summary: PortfolioSummary = FinancialCalculator.buildPortfolioSummary(emptyList(), emptyList()),
+    val monthlyDepositPulse: MonthlyDepositPulse = MonthlyPulseAndPaymentCard.computeMonthlyDepositPulse(emptyList(), emptyList()),
     val savingsGoalProgress: SavingsGoalProgress? = null,
     val monthlyCashflow: List<MonthlyCashflowItem> = emptyList(),
     val calendarEvents: List<CalendarMilestoneEvent> = emptyList(),
@@ -153,6 +157,7 @@ class BankTrackerViewModel(
             targetAmount = base.third.savingsGoalTarget
         )
         val monthlyCashflow = FinancialCalculator.calculateMonthlyCashflow(base.second, monthsBack = 6)
+        val monthlyPulse = MonthlyPulseAndPaymentCard.computeMonthlyDepositPulse(base.first, base.second)
         val calendarEvents = FinancialCalculator.buildUpcomingCalendarEvents(
             accounts = base.first,
             transactions = base.second,
@@ -162,6 +167,7 @@ class BankTrackerViewModel(
             accounts = base.first,
             transactions = base.second,
             summary = summary,
+            monthlyDepositPulse = monthlyPulse,
             savingsGoalProgress = goalProgress,
             monthlyCashflow = monthlyCashflow,
             calendarEvents = calendarEvents,
@@ -236,6 +242,60 @@ class BankTrackerViewModel(
             val inserted = repository.markDpsInstallmentPaidThisMonth(account, noteText)
             if (inserted) refreshStorageStats()
             onResult(inserted)
+        }
+    }
+
+    fun renewAccount(
+        sourceAccountId: String,
+        targetType: AccountType,
+        newPrincipalOrInstallment: Double,
+        newInterestRate: Double,
+        newTenureMonths: Int,
+        newStartDateMillis: Long,
+        newAutoRenewal: Boolean,
+        renewalNote: String,
+        onDone: (String?) -> Unit
+    ) {
+        viewModelScope.launch {
+            val newId = repository.renewAccount(
+                sourceAccountId = sourceAccountId,
+                targetType = targetType,
+                newPrincipalOrInstallment = newPrincipalOrInstallment,
+                newInterestRate = newInterestRate,
+                newTenureMonths = newTenureMonths,
+                newStartDateMillis = newStartDateMillis,
+                newAutoRenewal = newAutoRenewal,
+                renewalNote = renewalNote
+            )
+            if (newId != null) refreshStorageStats()
+            onDone(newId)
+        }
+    }
+
+    fun encashAndCloseAccount(
+        accountId: String,
+        finalPayoutAmount: Double,
+        closingDateMillis: Long,
+        noteText: String,
+        onDone: (Boolean) -> Unit
+    ) {
+        viewModelScope.launch {
+            val closed = repository.encashAndCloseAccount(
+                accountId = accountId,
+                finalPayoutAmount = finalPayoutAmount,
+                closingDateMillis = closingDateMillis,
+                noteText = noteText
+            )
+            if (closed) refreshStorageStats()
+            onDone(closed)
+        }
+    }
+
+    fun reopenAccount(accountId: String, onDone: () -> Unit = {}) {
+        viewModelScope.launch {
+            repository.reopenAccount(accountId)
+            refreshStorageStats()
+            onDone()
         }
     }
 

@@ -36,6 +36,7 @@ import com.example.R
 import com.example.data.directory.BangladeshBankCatalog
 import com.example.data.local.AccountEntity
 import com.example.data.local.AccountHolder
+import com.example.data.local.AccountStatus
 import com.example.data.local.AccountType
 import com.example.ui.viewmodel.BankTrackerUiState
 import com.example.util.AccountMetricsAndStatement
@@ -55,6 +56,7 @@ fun AccountsScreen(
     var searchQuery by remember { mutableStateOf("") }
     var selectedType by remember { mutableStateOf<AccountType?>(null) }
     var onlyAttentionNeeded by remember { mutableStateOf(false) }
+    var showClosed by remember { mutableStateOf(false) }
     var selectedHolder by remember { mutableStateOf<AccountHolder?>(null) }
     var selectedBank by remember { mutableStateOf<String?>(null) }
     var sortOption by remember { mutableStateOf(AccountSortOption.PINNED_RECENT) }
@@ -71,6 +73,9 @@ fun AccountsScreen(
             AccountMetricsAndStatement.needsAccountAttention(acc, txByAccount[acc.id].orEmpty())
         }
     }
+    val closedCount = remember(uiState.accounts) {
+        uiState.accounts.count { !it.deleted && it.status == AccountStatus.CLOSED }
+    }
 
     val filteredAccounts = remember(
         uiState.accounts,
@@ -78,6 +83,7 @@ fun AccountsScreen(
         searchQuery,
         selectedType,
         onlyAttentionNeeded,
+        showClosed,
         selectedHolder,
         selectedBank,
         sortOption
@@ -85,6 +91,11 @@ fun AccountsScreen(
         val q = searchQuery.trim().lowercase()
         val matched = uiState.accounts.filter { acc ->
             val accTx = txByAccount[acc.id].orEmpty()
+            val matchesStatus = if (showClosed) {
+                acc.status == AccountStatus.CLOSED
+            } else {
+                acc.status == AccountStatus.ACTIVE
+            }
             val catalogBank = if (q.isNotBlank()) BangladeshBankCatalog.findBank(acc.bankName) else null
             val matchesCatalog = catalogBank != null && (
                 catalogBank.nameEn.lowercase().contains(q) ||
@@ -103,7 +114,7 @@ fun AccountsScreen(
                 AccountMetricsAndStatement.needsAccountAttention(acc, accTx)
             val matchesHolder = selectedHolder == null || acc.accountHolder == selectedHolder
             val matchesBank = selectedBank == null || acc.bankName == selectedBank
-            matchesQuery && matchesType && matchesAttention && matchesHolder && matchesBank
+            matchesStatus && matchesQuery && matchesType && matchesAttention && matchesHolder && matchesBank
         }
 
         when (sortOption) {
@@ -136,6 +147,7 @@ fun AccountsScreen(
         searchQuery = ""
         selectedType = null
         onlyAttentionNeeded = false
+        showClosed = false
         selectedHolder = null
         selectedBank = null
         sortOption = AccountSortOption.PINNED_RECENT
@@ -174,6 +186,9 @@ fun AccountsScreen(
                     onlyAttentionNeeded = onlyAttentionNeeded,
                     onToggleAttentionNeeded = { onlyAttentionNeeded = !onlyAttentionNeeded },
                     attentionCount = totalAttentionCount,
+                    showClosed = showClosed,
+                    onToggleShowClosed = { showClosed = !showClosed },
+                    closedCount = closedCount,
                     selectedHolder = selectedHolder,
                     onSelectHolder = { selectedHolder = it },
                     selectedBank = selectedBank,

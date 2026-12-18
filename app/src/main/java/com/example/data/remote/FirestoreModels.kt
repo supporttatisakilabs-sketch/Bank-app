@@ -3,6 +3,7 @@ package com.example.data.remote
 import androidx.annotation.Keep
 import com.example.data.local.AccountEntity
 import com.example.data.local.AccountHolder
+import com.example.data.local.AccountStatus
 import com.example.data.local.AccountType
 import com.example.data.local.SyncStatus
 import com.example.data.local.TransactionEntity
@@ -38,6 +39,9 @@ data class FirestoreAccount(
     val autoRenewal: Boolean = false,
     val taxExciseRate: Double = 10.0,
     val pinned: Boolean = false,
+    val status: String = AccountStatus.ACTIVE.name,
+    val closedAtMillis: Long = 0L,
+    val renewalCount: Int = 0,
     val deleted: Boolean = false,
     val clientUpdatedAt: Long = 0L,
     @ServerTimestamp val createdAt: Timestamp? = null,
@@ -67,6 +71,9 @@ data class FirestoreAccount(
             autoRenewal = autoRenewal,
             taxExciseRate = taxExciseRate,
             pinned = pinned,
+            status = AccountStatus.entries.firstOrNull { it.name == status } ?: AccountStatus.ACTIVE,
+            closedAtMillis = closedAtMillis,
+            renewalCount = renewalCount.coerceAtLeast(0),
             syncStatus = syncStatus,
             updatedAt = clientUpdatedAt.coerceAtLeast(updatedAt?.toDate()?.time ?: 0L),
             lastSyncedAt = clientUpdatedAt,
@@ -101,6 +108,9 @@ data class FirestoreAccount(
                 "autoRenewal" to account.autoRenewal,
                 "taxExciseRate" to account.taxExciseRate.coerceIn(0.0, 100.0),
                 "pinned" to account.pinned,
+                "status" to account.status.name,
+                "closedAtMillis" to account.closedAtMillis.coerceAtLeast(0L),
+                "renewalCount" to account.renewalCount.coerceAtLeast(0),
                 "deleted" to account.deleted,
                 "clientUpdatedAt" to account.updatedAt.coerceAtLeast(0L),
                 "createdAt" to FieldValue.serverTimestamp(),
@@ -132,6 +142,9 @@ data class FirestoreAccount(
                 "autoRenewal" to account.autoRenewal,
                 "taxExciseRate" to account.taxExciseRate.coerceIn(0.0, 100.0),
                 "pinned" to account.pinned,
+                "status" to account.status.name,
+                "closedAtMillis" to account.closedAtMillis.coerceAtLeast(0L),
+                "renewalCount" to account.renewalCount.coerceAtLeast(0),
                 "deleted" to account.deleted,
                 "clientUpdatedAt" to account.updatedAt.coerceAtLeast(0L),
                 "updatedAt" to FieldValue.serverTimestamp()

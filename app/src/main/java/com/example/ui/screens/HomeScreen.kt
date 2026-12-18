@@ -83,11 +83,17 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.directory.BangladeshBankCatalog
+import com.example.data.directory.CustomBranchRecord
 import com.example.data.local.AccountEntity
+import com.example.data.local.AccountStatus
 import com.example.data.local.AccountType
 import com.example.data.local.maskedLast4
 import com.example.ui.components.ChartSlice
+import com.example.ui.components.GlobalBranchSearchBottomSheet
+import com.example.ui.components.HomeMonthlyPulseCard
+import com.example.ui.components.HomeWorkflowShortcutStrip
 import com.example.ui.components.InteractiveDonutChart
+import com.example.ui.components.RoutingLookupResultDialog
 import com.example.ui.components.SyncStatusPill
 import com.example.ui.theme.ChartColors
 import com.example.ui.theme.EmeraldDark
@@ -112,12 +118,20 @@ fun HomeScreen(
     onSnoozeReminder: (String, Int) -> Unit,
     onQuickMarkDpsPaid: (AccountEntity) -> Unit,
     onToggleHideBalances: () -> Unit = {},
+    onOpenLedger: () -> Unit = {},
+    onOpenSanchaypatraGoal: () -> Unit = {},
+    onOpenAccountFromRouting: (bankName: String, branchName: String) -> Unit = { _, _ -> },
+    onSaveCustomBranch: (CustomBranchRecord) -> Unit = {},
+    onDeleteCustomBranch: (String) -> Unit = {},
+    onShowMessage: (String) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val summary = uiState.summary
     val hideBalances = uiState.settings.hideBalances
     var searchQuery by remember { mutableStateOf("") }
     var showGoalDialog by remember { mutableStateOf(false) }
+    var showRoutingLookupSheet by remember { mutableStateOf(false) }
+    var routingSelection by remember { mutableStateOf<Pair<String, String>?>(null) }
     var goalInput by remember { mutableStateOf("") }
     var goalError by remember { mutableStateOf(false) }
 
@@ -160,7 +174,7 @@ fun HomeScreen(
     }
 
     val pinnedAccounts = remember(uiState.accounts) {
-        uiState.accounts.filter { !it.deleted && it.pinned }
+        uiState.accounts.filter { !it.deleted && it.status == AccountStatus.ACTIVE && it.pinned }
     }
 
     val bankSlices = remember(summary.bankBreakdown) {
@@ -540,6 +554,26 @@ fun HomeScreen(
                     }
                 }
             }
+        }
+
+        // 3b. Monthly Deposit Pulse & Clean 4-Action Workflow Strip
+        if (uiState.accounts.any { !it.deleted && it.status == AccountStatus.ACTIVE }) {
+            item {
+                HomeMonthlyPulseCard(
+                    pulse = uiState.monthlyDepositPulse,
+                    isBangla = isBangla,
+                    hideBalances = hideBalances,
+                    onOpenLedger = onOpenLedger
+                )
+            }
+        }
+        item {
+            HomeWorkflowShortcutStrip(
+                onOpenLedger = onOpenLedger,
+                onOpenRoutingLookup = { showRoutingLookupSheet = true },
+                onOpenSanchaypatraGoal = onOpenSanchaypatraGoal,
+                onOpenSmsParser = onPasteSmsClick
+            )
         }
 
         // 4. Compact Pinned Accounts Strip (if user pinned any accounts)
@@ -1023,6 +1057,34 @@ fun HomeScreen(
                 }
             }
         }
+    }
+
+    if (showRoutingLookupSheet) {
+        GlobalBranchSearchBottomSheet(
+            currentBankName = "",
+            currentBranchName = "",
+            customBranches = uiState.settings.customBranches,
+            isBangla = isBangla,
+            onSelectBankAndBranch = { bank, branch ->
+                showRoutingLookupSheet = false
+                routingSelection = bank to branch
+            },
+            onSaveCustomBranch = onSaveCustomBranch,
+            onDeleteCustomBranch = onDeleteCustomBranch,
+            onDismiss = { showRoutingLookupSheet = false }
+        )
+    }
+
+    val pickedRouting = routingSelection
+    if (pickedRouting != null) {
+        RoutingLookupResultDialog(
+            bankName = pickedRouting.first,
+            branchName = pickedRouting.second,
+            isBangla = isBangla,
+            onCopiedMessage = onShowMessage,
+            onOpenAccountForm = onOpenAccountFromRouting,
+            onDismiss = { routingSelection = null }
+        )
     }
 
     if (showGoalDialog) {

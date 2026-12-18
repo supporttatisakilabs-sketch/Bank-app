@@ -24,6 +24,7 @@ import androidx.compose.material.icons.filled.AccountBalance
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.HorizontalDivider
@@ -49,6 +50,7 @@ import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.directory.BangladeshBankCatalog
 import com.example.data.local.AccountEntity
+import com.example.data.local.AccountStatus
 import com.example.data.local.TransactionEntity
 import com.example.data.local.maskedLast4
 import com.example.ui.theme.EmeraldDark
@@ -57,6 +59,7 @@ import com.example.ui.theme.GoldBright
 import com.example.util.AccountMetricsAndStatement
 import com.example.util.BanglaFormatters
 import com.example.util.FinancialCalculator
+import com.example.util.MonthlyPulseAndPaymentCard
 import kotlin.math.abs
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -68,7 +71,8 @@ fun AccountDetailEmeraldHeroCard(
     hideBalances: Boolean,
     showFullAccountNumber: Boolean,
     onToggleShowAccountNumber: () -> Unit,
-    onCopiedMessage: (String) -> Unit
+    onCopiedMessage: (String) -> Unit,
+    onSharePaymentCard: (String) -> Unit = {}
 ) {
     val context = LocalContext.current
     val routingInfo = remember(account.bankName, account.branch) {
@@ -85,6 +89,7 @@ fun AccountDetailEmeraldHeroCard(
     }
 
     val copiedMsg = stringResource(R.string.detail_copied_account_number)
+    val copiedPaymentMsg = stringResource(R.string.detail_copied_payment_card)
     val clipboardLabel = stringResource(R.string.detail_account_number_label)
     val last4 = account.maskedLast4()
     val displayedAccountNo = if (showFullAccountNumber) {
@@ -231,11 +236,97 @@ fun AccountDetailEmeraldHeroCard(
                     }
                 }
 
-                // Badges Row: Interest Rate, Nominee, BEFTN Routing
+                // Safe Payment Card Copy / Share Row (balance excluded)
+                val safeCardText = remember(account, isBangla) {
+                    MonthlyPulseAndPaymentCard.buildSafePaymentShareCard(account, isBangla)
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Surface(
+                        onClick = {
+                            val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                            cm?.setPrimaryClip(ClipData.newPlainText("Payment Card", safeCardText))
+                            onCopiedMessage(copiedPaymentMsg)
+                        },
+                        color = Color.White.copy(alpha = 0.12f),
+                        shape = RoundedCornerShape(10.dp),
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = 48.dp)
+                            .testTag("detail_copy_payment_card_button")
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 10.dp),
+                            horizontalArrangement = Arrangement.Center,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.ContentCopy,
+                                contentDescription = null,
+                                tint = GoldBright,
+                                modifier = Modifier.size(15.dp)
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = stringResource(R.string.detail_copy_payment_card),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = Color.White,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+                    Surface(
+                        onClick = { onSharePaymentCard(safeCardText) },
+                        color = GoldBright.copy(alpha = 0.22f),
+                        shape = RoundedCornerShape(10.dp),
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = 48.dp)
+                            .testTag("detail_share_payment_card_button")
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 10.dp),
+                            horizontalArrangement = Arrangement.Center,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Share,
+                                contentDescription = null,
+                                tint = GoldBright,
+                                modifier = Modifier.size(15.dp)
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = stringResource(R.string.detail_share_payment_card),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = Color.White,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+                }
+
+                // Badges Row: Status, Renewals, Interest Rate, Nominee, BEFTN Routing
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
+                    if (account.status == AccountStatus.CLOSED) {
+                        HeroInfoPill(text = stringResource(R.string.detail_closed_badge))
+                    }
+                    if (account.renewalCount > 0) {
+                        HeroInfoPill(
+                            text = stringResource(
+                                R.string.detail_renewal_count_badge,
+                                BanglaFormatters.formatInt(account.renewalCount, isBangla)
+                            )
+                        )
+                    }
                     HeroInfoPill(
                         text = stringResource(
                             R.string.detail_interest_rate,

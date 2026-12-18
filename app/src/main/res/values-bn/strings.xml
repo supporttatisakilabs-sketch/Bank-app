@@ -521,5 +521,109 @@
     <string name="routing_custom_saved_label">সেভ করা রাউটিং নম্বর (BEFTN): %1$s</string>
     <string name="global_search_empty">মিলে যাওয়া শাখা বা উপশাখা পাওয়া যায়নি — অন্য বানান চেষ্টা করুন বা নিচ থেকে স্থায়ীভাবে সেভ করুন।</string>
     <string name="settings_info_bank_dir_val_rich">%1$sটি ব্যাংক • ৬৪ জেলা (%2$sটি সেভ)</string>
+
+    <!-- Monthly Deposit Pulse & Home Workflow Strip -->
+    <string name="home_monthly_pulse_title">এই মাসের সঞ্চয় অগ্রগতি</string>
+    <string name="home_monthly_pulse_dps_count">%1$s/%2$s কিস্তি সম্পন্ন</string>
+    <string name="home_monthly_pulse_all_paid">এই মাসে %1$sটি DPS-ই পরিশোধিত</string>
+    <string name="home_monthly_pulse_dps_progress">লক্ষ্য %2$s-এর মধ্যে %1$s জমা হয়েছে</string>
+    <string name="home_monthly_pulse_remaining">আরও %1$s বাকি (%2$sটি DPS)</string>
+    <string name="home_monthly_pulse_total_inflow">এই মাসে মোট জমা: %1$s</string>
+    <string name="home_monthly_pulse_no_dps">চলমান DPS নেই • এই মাসে মোট জমা: %1$s</string>
+    <string name="home_shortcut_ledger">লেনদেন</string>
+    <string name="home_shortcut_routing">রাউটিং</string>
+    <string name="home_shortcut_sanchaypatra">সঞ্চয়পত্র ও লক্ষ্য</string>
+    <string name="home_shortcut_sms">SMS পার্স</string>
+
+    <!-- Sanchaypatra & Goal-Based Monthly Savings Calculator -->
+    <string name="sanchaypatra_screen_title">সঞ্চয়পত্র ও লক্ষ্য প্ল্যানার</string>
+    <string name="sanchaypatra_tab_calc">সঞ্চয়পত্র</string>
+    <string name="sanchaypatra_tab_goal">লক্ষ্য প্ল্যানার</string>
+    <string name="sanchaypatra_scheme_paribar">পরিবার (৫ বছর • মাসিক)</string>
+    <string name="sanchaypatra_scheme_pensioner">পেনশনার (৫ বছর • ত্রৈমাসিক)</string>
+    <string name="sanchaypatra_scheme_tinmash">৩-মাস অন্তর মুনাফা (৩ বছর)</string>
+    <string name="sanchaypatra_scheme_fiveyear">৫ বছর মেয়াদী বাংলাদেশ</string>
+    <string name="sanchaypatra_amount_label">বিনিয়োগের পরিমাণ (টাকা)</string>
+    <string name="sanchaypatra_rate_label">মুনাফার হার (%)</string>
+    <string name="sanchaypatra_tax_label">উৎসে কর / TDS (%)</string>
+    <string name="sanchaypatra_reset_slab">ডিফল্ট স্ল্যাবে ফিরুন</string>
+    <string name="sanchaypatra_net_per_payout_monthly">মাসিক নিট মুনাফা</string>
+    <string name="sanchaypatra_net_per_payout_quarterly">ত্রৈমাসিক নিট মুনাফা</string>
+    <string name="sanchaypatra_net_per_payout_yearly">বার্ষিক নিট মুনাফা</string>
+    <string name="sanchaypatra_gross_annual">বার্ষিক মোট: %1$s</string>
+    <string name="sanchaypatra_tds_annual">বার্ষিক উৎস কর: %1$s</string>
+    <string name="sanchaypatra_total_net_profit">মোট নিট মুনাফা (%1$s মাস): %2$s</string>
+    <string name="sanchaypatra_maturity_total">মেয়াদপূর্তিতে মোট প্রাপ্য: %1$s</string>
+    <string name="sanchaypatra_circular_note">স্ল্যাব ও উৎস কর (পেনশনার ৫ লাখ পর্যন্ত ০%%, অন্য ক্ষেত্রে ৫%% / ১০%%) নতুন সার্কুলার অনুযায়ী উপরে এডিট করা যাবে।</string>
+    <string name="goal_planner_target_label">লক্ষ্যমাত্রা পরিমাণ (টাকা)</string>
+    <string name="goal_planner_tenure_label">সময়সীমা (মাস)</string>
+    <string name="goal_planner_rate_label">সম্ভাব্য ব্যাংক সুদ (%)</string>
+    <string name="goal_planner_tax_label">মুনাফার ওপর কর (%)</string>
+    <string name="goal_planner_dps_title">মাসিক প্রয়োজনীয় DPS কিস্তি</string>
+    <string name="goal_planner_dps_monthly">%1$s / মাস</string>
+    <string name="goal_planner_dps_breakdown">মোট জমা: %1$s • সম্ভাব্য নিট লাভ: %2$s</string>
+    <string name="goal_planner_fdr_alt">অথবা আজ ১-কালীন FDR: %1$s (নিট লাভ: %2$s)</string>
+    <string name="goal_planner_open_dps_cta">DPS অ্যাকাউন্ট খুলুন</string>
+    <string name="goal_planner_open_fdr_cta">FDR অ্যাকাউন্ট খুলুন</string>
+
+    <!-- Unified Multi-Account Transaction Ledger -->
+    <string name="ledger_title">সব অ্যাকাউন্টের লেনদেন</string>
+    <string name="ledger_search_hint">নোট, ব্যাংক, অ্যাকাউন্ট বা টাকা লিখুন…</string>
+    <string name="ledger_period_month">এই মাস</string>
+    <string name="ledger_period_3m">৩ মাস</string>
+    <string name="ledger_period_year">এই বছর</string>
+    <string name="ledger_period_all">সব সময়</string>
+    <string name="ledger_type_all">সব</string>
+    <string name="ledger_type_deposit">জমা</string>
+    <string name="ledger_type_withdrawal">উত্তোলন</string>
+    <string name="ledger_type_receipt">রসিদসহ</string>
+    <string name="ledger_summary_in">মোট জমা: %1$s</string>
+    <string name="ledger_summary_out">উত্তোলন: %1$s</string>
+    <string name="ledger_summary_net">নিট প্রবাহ</string>
+    <string name="ledger_summary_count">%1$sটি লেনদেন</string>
+    <string name="ledger_empty">এই ফিল্টারে কোনো লেনদেন পাওয়া যায়নি।</string>
+    <string name="ledger_receipt_badge">রসিদ</string>
+    <string name="ledger_view_account">অ্যাকাউন্ট</string>
+
+    <!-- Safe Payment Card Share & Quick Routing Lookup -->
+    <string name="detail_share_payment_card">পেমেন্ট কার্ড</string>
+    <string name="detail_copy_payment_card">পেমেন্ট তথ্য কপি</string>
+    <string name="detail_copied_payment_card">নিরাপদ পেমেন্ট তথ্য কপি হয়েছে (ব্যালেন্স ছাড়া)</string>
+    <string name="detail_payment_card_title">পেমেন্ট তথ্য শেয়ার</string>
+    <string name="routing_lookup_copied">রাউটিং %1$s কপি হয়েছে (%2$s — %3$s)</string>
+    <string name="routing_lookup_result_title">শাখা ও রাউটিং ফলাফল</string>
+    <string name="routing_lookup_exact">৯-ডিজিট BEFTN রাউটিং: %1$s</string>
+    <string name="routing_lookup_prefix_only">ব্যাংক রাউটিং কোড: %1$s (নির্দিষ্ট ৯-ডিজিট ডিরেক্টরিতে নেই)</string>
+    <string name="routing_lookup_copy_btn">রাউটিং কপি</string>
+    <string name="routing_lookup_open_form_btn">এই শাখায় অ্যাকাউন্ট খুলুন</string>
+
+    <!-- Maturity Renewal & Encashment/Closing Wizard -->
+    <string name="detail_maturity_banner_title">মেয়াদ পূর্ণ / নবায়নের জন্য প্রস্তুত</string>
+    <string name="detail_maturity_banner_soon">মেয়াদ পূর্তি %1$s দিন বাকি</string>
+    <string name="detail_maturity_action_btn">নবায়ন / ক্লোজ</string>
+    <string name="detail_closed_badge">বন্ধ (Closed)</string>
+    <string name="detail_closed_on">ক্লোজের তারিখ: %1$s</string>
+    <string name="detail_reopen_btn">পুনরায় চালু</string>
+    <string name="detail_reopened_snack">অ্যাকাউন্ট আবার সচল করা হয়েছে</string>
+    <string name="detail_renewal_count_badge">নবায়ন %1$s বার</string>
+    <string name="wizard_title">মেয়াদপূর্তি নবায়ন ও ক্লোজিং</string>
+    <string name="wizard_tab_renew">নবায়ন করুন</string>
+    <string name="wizard_tab_close">নগদায়ন ও ক্লোজ</string>
+    <string name="wizard_renew_mode_principal">শুধু মূলধন (%1$s)</string>
+    <string name="wizard_renew_mode_with_profit">মূলধন + নিট মুনাফা (%1$s)</string>
+    <string name="wizard_renew_target_type">নবায়নের ধরন</string>
+    <string name="wizard_renew_amount_fdr">নতুন FDR মূলধন (টাকা)</string>
+    <string name="wizard_renew_amount_dps">মাসিক DPS কিস্তি (টাকা)</string>
+    <string name="wizard_renew_preview">পূর্বের অ্যাকাউন্টটি বন্ধ হয়ে #%1$s চক্রের নতুন সচল অ্যাকাউন্ট তৈরি হবে।</string>
+    <string name="wizard_renew_confirm">নবায়ন নিশ্চিত করুন</string>
+    <string name="wizard_renew_success">নতুন সচল অ্যাকাউন্টে নবায়ন সম্পন্ন হয়েছে</string>
+    <string name="wizard_close_payout_label">চূড়ান্ত উত্তোলিত / প্রাপ্ত অর্থ (টাকা)</string>
+    <string name="wizard_close_date_label">ক্লোজের তারিখ</string>
+    <string name="wizard_close_note_label">ক্লোজিং নোট</string>
+    <string name="wizard_close_default_note">মেয়াদপূর্তি ও নগদায়ন সম্পন্ন</string>
+    <string name="wizard_close_warning">মাসিক রিমাইন্ডার বন্ধ হবে এবং সচল পোর্টফোলিও থেকে সরে যাবে, তবে সব লেনদেন ইতিহাস সংরক্ষিত থাকবে।</string>
+    <string name="wizard_close_confirm">নগদায়ন ও অ্যাকাউন্ট ক্লোজ</string>
+    <string name="wizard_close_success">অ্যাকাউন্ট নিরাপদে ক্লোজ করা হয়েছে</string>
+    <string name="accounts_filter_closed">বন্ধ (%1$s)</string>
 </resources>
 

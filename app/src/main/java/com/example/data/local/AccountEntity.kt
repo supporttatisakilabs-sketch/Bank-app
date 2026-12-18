@@ -31,6 +31,10 @@ data class AccountEntity(
     val autoRenewal: Boolean = false,
     val taxExciseRate: Double = 10.0,
     val pinned: Boolean = false,
+    // Lifecycle status
+    val status: AccountStatus = AccountStatus.ACTIVE,
+    val closedAtMillis: Long = 0L,
+    val renewalCount: Int = 0,
     // Sync metadata
     val syncStatus: SyncStatus = SyncStatus.PENDING_UPLOAD,
     val updatedAt: Long = System.currentTimeMillis(),

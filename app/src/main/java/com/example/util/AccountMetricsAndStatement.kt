@@ -3,6 +3,7 @@ package com.example.util
 import com.example.data.directory.BangladeshBankCatalog
 import com.example.data.local.AccountEntity
 import com.example.data.local.AccountHolder
+import com.example.data.local.AccountStatus
 import com.example.data.local.AccountType
 import com.example.data.local.TransactionEntity
 import com.example.data.local.TransactionType
@@ -76,6 +77,7 @@ object AccountMetricsAndStatement {
         transactions: List<TransactionEntity>,
         nowMillis: Long = System.currentTimeMillis()
     ): Boolean {
+        if (account.deleted || account.status == AccountStatus.CLOSED) return false
         val startToday = FinancialCalculator.startOfDayMillis(nowMillis)
         val isDpsOverdue = account.accountType == AccountType.DPS &&
             FinancialCalculator.isDpsOverdueThisMonth(account, transactions, nowMillis)

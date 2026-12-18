@@ -2,6 +2,7 @@ package com.example.util
 
 import com.example.data.directory.BangladeshBankCatalog
 import com.example.data.local.AccountEntity
+import com.example.data.local.AccountStatus
 import com.example.data.local.AccountType
 import com.example.data.local.TransactionEntity
 import com.example.data.local.TransactionType
@@ -319,7 +320,7 @@ object FinancialCalculator {
         nowMillis: Long = System.currentTimeMillis(),
         isBangla: Boolean = false
     ): PortfolioSummary {
-        val activeAccounts = accounts.filter { !it.deleted }
+        val activeAccounts = accounts.filter { !it.deleted && it.status == AccountStatus.ACTIVE }
         val activeTx = transactions.filter { !it.deleted }
         val txByAccount = activeTx.groupBy { it.accountId }
 
@@ -475,7 +476,7 @@ object FinancialCalculator {
         transactions: List<TransactionEntity>,
         nowMillis: Long = System.currentTimeMillis()
     ): Boolean {
-        if (account.accountType != AccountType.DPS || account.deleted) return false
+        if (account.accountType != AccountType.DPS || account.deleted || account.status == AccountStatus.CLOSED) return false
         val currentMonth = BanglaFormatters.monthKey(nowMillis)
         val paidThisMonth = transactions.any {
             !it.deleted && it.txType == TransactionType.DEPOSIT &&
@@ -654,7 +655,7 @@ object FinancialCalculator {
         horizonDays: Int = 90,
         nowMillis: Long = System.currentTimeMillis()
     ): List<CalendarMilestoneEvent> {
-        val activeAccounts = accounts.filter { !it.deleted }
+        val activeAccounts = accounts.filter { !it.deleted && it.status == AccountStatus.ACTIVE }
         val txByAccount = transactions.filter { !it.deleted }.groupBy { it.accountId }
         val startToday = startOfDayMillis(nowMillis)
         val currentMonthKey = BanglaFormatters.monthKey(nowMillis)

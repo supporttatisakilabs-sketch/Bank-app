@@ -37,11 +37,18 @@ class BankConverters {
     @TypeConverter
     fun toSyncStatus(value: String): SyncStatus =
         SyncStatus.entries.firstOrNull { it.name == value } ?: SyncStatus.PENDING_UPLOAD
+
+    @TypeConverter
+    fun fromAccountStatus(value: AccountStatus): String = value.name
+
+    @TypeConverter
+    fun toAccountStatus(value: String): AccountStatus =
+        AccountStatus.entries.firstOrNull { it.name == value } ?: AccountStatus.ACTIVE
 }
 
 @Database(
     entities = [AccountEntity::class, TransactionEntity::class, SyncConflictEntity::class],
-    version = 2,
+    version = 3,
     exportSchema = false
 )
 @TypeConverters(BankConverters::class)
@@ -58,6 +65,14 @@ abstract class BankTrackerDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE accounts ADD COLUMN status TEXT NOT NULL DEFAULT 'ACTIVE'")
+                db.execSQL("ALTER TABLE accounts ADD COLUMN closedAtMillis INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE accounts ADD COLUMN renewalCount INTEGER NOT NULL DEFAULT 0")
+            }
+        }
+
         fun getInstance(context: Context): BankTrackerDatabase {
             return INSTANCE ?: synchronized(this) {
                 INSTANCE ?: Room.databaseBuilder(
@@ -65,7 +80,7 @@ abstract class BankTrackerDatabase : RoomDatabase() {
                     BankTrackerDatabase::class.java,
                     "bank_tracker.db"
                 )
-                    .addMigrations(MIGRATION_1_2)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                     .build()
                     .also { INSTANCE = it }
             }

@@ -8,6 +8,11 @@ enum class AccountType {
 }
 
 @Serializable
+enum class AccountStatus {
+    ACTIVE, CLOSED
+}
+
+@Serializable
 enum class AccountHolder {
     SELF, SPOUSE, CHILD, OTHER
 }

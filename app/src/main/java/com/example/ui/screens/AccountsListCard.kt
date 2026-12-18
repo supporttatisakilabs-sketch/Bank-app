@@ -45,6 +45,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.local.AccountEntity
+import com.example.data.local.AccountStatus
 import com.example.data.local.AccountType
 import com.example.data.local.TransactionEntity
 import com.example.data.local.maskedLast4
@@ -78,15 +79,17 @@ fun AccountListCard(
         startDateMillis = account.startDateMillis,
         maturityDateMillis = account.maturityDateMillis
     )
-    val isPaidThisMonth = account.accountType == AccountType.DPS &&
+    val isClosed = account.status == AccountStatus.CLOSED
+    val isPaidThisMonth = !isClosed && account.accountType == AccountType.DPS &&
         AccountMetricsAndStatement.isPaidThisMonth(transactions)
-    val isDpsOverdue = account.accountType == AccountType.DPS &&
+    val isDpsOverdue = !isClosed && account.accountType == AccountType.DPS &&
         FinancialCalculator.isDpsOverdueThisMonth(account, transactions)
-    val isFdrMatured = account.accountType == AccountType.FDR && timeline.isMatured
-    val isNegativeBalance = balanceOrPrincipal < 0.0
+    val isFdrMatured = !isClosed && account.accountType == AccountType.FDR && timeline.isMatured
+    val isNegativeBalance = !isClosed && balanceOrPrincipal < 0.0
     val hasAlert = isDpsOverdue || isFdrMatured || isNegativeBalance
 
     val accentColor = when {
+        isClosed -> MaterialTheme.colorScheme.outline
         hasAlert -> MaterialTheme.colorScheme.error
         account.accountType == AccountType.DPS -> EmeraldPrimary
         account.accountType == AccountType.FDR -> GoldAccent
@@ -211,7 +214,18 @@ fun AccountListCard(
                                     }
                                 }
                             }
-                            if (isDpsOverdue) {
+                            if (isClosed) {
+                                Badge(
+                                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.detail_closed_badge),
+                                        modifier = Modifier.padding(horizontal = 4.dp),
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                }
+                            } else if (isDpsOverdue) {
                                 Badge(
                                     containerColor = MaterialTheme.colorScheme.errorContainer,
                                     contentColor = MaterialTheme.colorScheme.onErrorContainer
@@ -367,50 +381,52 @@ fun AccountListCard(
                 }
 
                 // Bottom One-Tap Shortcut Strip
-                HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    if (account.accountType == AccountType.DPS) {
-                        FilledTonalButton(
-                            onClick = onQuickMarkDpsPaid,
-                            enabled = !isPaidThisMonth,
+                if (!isClosed) {
+                    HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        if (account.accountType == AccountType.DPS) {
+                            FilledTonalButton(
+                                onClick = onQuickMarkDpsPaid,
+                                enabled = !isPaidThisMonth,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .heightIn(min = 48.dp)
+                                    .testTag("account_quick_pay_${account.id}")
+                            ) {
+                                Icon(Icons.Default.CheckCircle, contentDescription = null, modifier = Modifier.size(15.dp))
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text(
+                                    text = if (isPaidThisMonth) {
+                                        stringResource(R.string.home_already_paid_month)
+                                    } else {
+                                        stringResource(R.string.home_quick_mark_paid)
+                                    },
+                                    style = MaterialTheme.typography.labelMedium,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
+                        OutlinedButton(
+                            onClick = onQuickAddTx,
                             modifier = Modifier
                                 .weight(1f)
                                 .heightIn(min = 48.dp)
-                                .testTag("account_quick_pay_${account.id}")
+                                .testTag("account_quick_tx_${account.id}")
                         ) {
-                            Icon(Icons.Default.CheckCircle, contentDescription = null, modifier = Modifier.size(15.dp))
+                            Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(15.dp))
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
-                                text = if (isPaidThisMonth) {
-                                    stringResource(R.string.home_already_paid_month)
-                                } else {
-                                    stringResource(R.string.home_quick_mark_paid)
-                                },
+                                text = stringResource(R.string.accounts_quick_add_tx),
                                 style = MaterialTheme.typography.labelMedium,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
                         }
-                    }
-                    OutlinedButton(
-                        onClick = onQuickAddTx,
-                        modifier = Modifier
-                            .weight(1f)
-                            .heightIn(min = 48.dp)
-                            .testTag("account_quick_tx_${account.id}")
-                    ) {
-                        Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(15.dp))
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(
-                            text = stringResource(R.string.accounts_quick_add_tx),
-                            style = MaterialTheme.typography.labelMedium,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
                     }
                 }
             }

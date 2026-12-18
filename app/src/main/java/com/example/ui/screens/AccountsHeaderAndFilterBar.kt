@@ -205,6 +205,9 @@ fun AccountsSearchAndFilterBar(
     onlyAttentionNeeded: Boolean,
     onToggleAttentionNeeded: () -> Unit,
     attentionCount: Int,
+    showClosed: Boolean,
+    onToggleShowClosed: () -> Unit,
+    closedCount: Int,
     selectedHolder: AccountHolder?,
     onSelectHolder: (AccountHolder?) -> Unit,
     selectedBank: String?,
@@ -262,10 +265,11 @@ fun AccountsSearchAndFilterBar(
             verticalAlignment = Alignment.CenterVertically
         ) {
             FilterChip(
-                selected = selectedType == null && !onlyAttentionNeeded,
+                selected = selectedType == null && !onlyAttentionNeeded && !showClosed,
                 onClick = {
                     onSelectType(null)
                     if (onlyAttentionNeeded) onToggleAttentionNeeded()
+                    if (showClosed) onToggleShowClosed()
                 },
                 label = { Text(stringResource(R.string.accounts_filter_all), style = MaterialTheme.typography.labelSmall) },
                 modifier = Modifier.testTag("accounts_type_all")
@@ -293,6 +297,22 @@ fun AccountsSearchAndFilterBar(
                 },
                 modifier = Modifier.testTag("accounts_filter_due")
             )
+            if (closedCount > 0 || showClosed) {
+                FilterChip(
+                    selected = showClosed,
+                    onClick = onToggleShowClosed,
+                    label = {
+                        Text(
+                            text = stringResource(
+                                R.string.accounts_filter_closed,
+                                BanglaFormatters.formatInt(closedCount, isBangla)
+                            ),
+                            style = MaterialTheme.typography.labelSmall
+                        )
+                    },
+                    modifier = Modifier.testTag("accounts_filter_closed")
+                )
+            }
             FilterChip(
                 selected = filtersExpanded || extraFilterCount > 0,
                 onClick = onToggleFiltersExpanded,

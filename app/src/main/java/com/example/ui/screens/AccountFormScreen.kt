@@ -86,6 +86,13 @@ fun AccountFormScreen(
     existingAccount: AccountEntity?,
     isBangla: Boolean,
     defaultTaxRate: Double = 10.0,
+    draftBank: String? = null,
+    draftBranch: String? = null,
+    draftType: AccountType? = null,
+    draftAmount: Double? = null,
+    draftTenureMonths: Int? = null,
+    draftRate: Double? = null,
+    draftNickname: String? = null,
     customBranches: List<CustomBranchRecord> = emptyList(),
     onSaveCustomBranch: (CustomBranchRecord) -> Unit = {},
     onDeleteCustomBranch: (String) -> Unit = {},
@@ -93,26 +100,34 @@ fun AccountFormScreen(
     onGoHome: () -> Unit,
     onSave: (AccountEntity) -> Unit
 ) {
-    var bankName by remember(existingAccount?.id) { mutableStateOf(existingAccount?.bankName ?: "") }
-    var branch by remember(existingAccount?.id) { mutableStateOf(existingAccount?.branch ?: "") }
-    var accountType by remember(existingAccount?.id) {
-        mutableStateOf(existingAccount?.accountType ?: AccountType.DPS)
+    var bankName by remember(existingAccount?.id, draftBank) {
+        mutableStateOf(existingAccount?.bankName ?: draftBank ?: "")
     }
-    var nickname by remember(existingAccount?.id) { mutableStateOf(existingAccount?.nickname ?: "") }
+    var branch by remember(existingAccount?.id, draftBranch) {
+        mutableStateOf(existingAccount?.branch ?: draftBranch ?: "")
+    }
+    var accountType by remember(existingAccount?.id, draftType) {
+        mutableStateOf(existingAccount?.accountType ?: draftType ?: AccountType.DPS)
+    }
+    var nickname by remember(existingAccount?.id, draftNickname) {
+        mutableStateOf(existingAccount?.nickname ?: draftNickname ?: "")
+    }
     var accountNumber by remember(existingAccount?.id) { mutableStateOf(existingAccount?.last4Digits ?: "") }
     var accountHolder by remember(existingAccount?.id) {
         mutableStateOf(existingAccount?.accountHolder ?: AccountHolder.SELF)
     }
     var nomineeName by remember(existingAccount?.id) { mutableStateOf(existingAccount?.nomineeName ?: "") }
-    var interestRate by remember(existingAccount?.id) {
-        mutableStateOf(existingAccount?.interestRate?.toString() ?: "8.5")
+    var interestRate by remember(existingAccount?.id, draftRate) {
+        mutableStateOf(existingAccount?.interestRate?.toString() ?: draftRate?.toString() ?: "8.5")
     }
 
     val initialStartMillis = remember(existingAccount?.id) {
         existingAccount?.startDateMillis ?: System.currentTimeMillis()
     }
-    val initialTenureInt = remember(existingAccount?.id) {
-        existingAccount?.tenureMonths?.takeIf { it > 0 } ?: 60
+    val initialTenureInt = remember(existingAccount?.id, draftTenureMonths) {
+        existingAccount?.tenureMonths?.takeIf { it > 0 }
+            ?: draftTenureMonths?.takeIf { it > 0 }
+            ?: 60
     }
     val initialCalcMode = remember(existingAccount?.id) {
         if (existingAccount != null && existingAccount.maturityDateMillis > 0L) {
@@ -143,14 +158,20 @@ fun AccountFormScreen(
     var calcMode by remember(existingAccount?.id) { mutableStateOf(initialCalcMode) }
     var tenureMonths by remember(existingAccount?.id) { mutableStateOf(initialTenureInt.toString()) }
 
-    var monthlyInstallment by remember(existingAccount?.id) {
-        mutableStateOf(existingAccount?.monthlyInstallment?.takeIf { it > 0 }?.toString() ?: "5000")
+    var monthlyInstallment by remember(existingAccount?.id, draftAmount, draftType) {
+        val prefillDps = if ((draftType ?: AccountType.DPS) == AccountType.DPS && draftAmount != null && draftAmount > 0.0) {
+            draftAmount.toLong().toString()
+        } else null
+        mutableStateOf(existingAccount?.monthlyInstallment?.takeIf { it > 0 }?.toString() ?: prefillDps ?: "5000")
     }
     var installmentDay by remember(existingAccount?.id) {
         mutableStateOf((existingAccount?.installmentDay ?: 10).toString())
     }
-    var principalAmount by remember(existingAccount?.id) {
-        mutableStateOf(existingAccount?.principalAmount?.takeIf { it > 0 }?.toString() ?: "100000")
+    var principalAmount by remember(existingAccount?.id, draftAmount, draftType) {
+        val prefillFdr = if (draftType == AccountType.FDR && draftAmount != null && draftAmount > 0.0) {
+            draftAmount.toLong().toString()
+        } else null
+        mutableStateOf(existingAccount?.principalAmount?.takeIf { it > 0 }?.toString() ?: prefillFdr ?: "100000")
     }
     var autoRenewal by remember(existingAccount?.id) { mutableStateOf(existingAccount?.autoRenewal ?: false) }
     var taxExciseRate by remember(existingAccount?.id, defaultTaxRate) {

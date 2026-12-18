@@ -1,30 +1,46 @@
 package com.example.ui.screens
 
 import android.content.Intent
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Autorenew
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PushPin
+import androidx.compose.material.icons.filled.Restore
+import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.outlined.PushPin
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -41,12 +57,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.local.AccountEntity
+import com.example.data.local.AccountStatus
+import com.example.data.local.AccountType
 import com.example.data.local.TransactionEntity
 import com.example.data.local.TransactionType
+import com.example.ui.components.AccountMaturityWizardSheet
 import com.example.util.AccountMetricsAndStatement
 import com.example.util.BanglaFormatters
 import kotlinx.coroutines.launch
@@ -68,13 +88,34 @@ fun AccountDetailScreen(
     onDeleteTransaction: (String) -> Unit,
     onMarkDpsMonthPaid: (AccountEntity, String, (Boolean) -> Unit) -> Unit,
     onTogglePinned: (String) -> Unit = {},
-    onSuppressAutoLock: () -> Unit = {}
+    onSuppressAutoLock: () -> Unit = {},
+    onRenewAccount: (
+        sourceAccountId: String,
+        targetType: AccountType,
+        newPrincipalOrInstallment: Double,
+        newInterestRate: Double,
+        newTenureMonths: Int,
+        newStartDateMillis: Long,
+        newAutoRenewal: Boolean,
+        renewalNote: String,
+        onDone: (String?) -> Unit
+    ) -> Unit = { _, _, _, _, _, _, _, _, cb -> cb(null) },
+    onEncashCloseAccount: (
+        accountId: String,
+        finalPayoutAmount: Double,
+        closingDateMillis: Long,
+        noteText: String,
+        onDone: (Boolean) -> Unit
+    ) -> Unit = { _, _, _, _, cb -> cb(false) },
+    onReopenAccount: (String) -> Unit = {},
+    onNavigateToAccount: (String) -> Unit = {}
 ) {
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     var showDeleteConfirm by remember { mutableStateOf(false) }
     var showOverflowMenu by remember { mutableStateOf(false) }
+    var showMaturityWizard by remember { mutableStateOf(false) }
     var showFullAccountNumber by remember(account?.id) { mutableStateOf(false) }
     var txSearchQuery by remember(account?.id) { mutableStateOf("") }
     var txFilter by remember(account?.id) { mutableStateOf(DetailTxFilter.ALL) }
@@ -143,7 +184,17 @@ fun AccountDetailScreen(
     }
 
     val shareTitle = stringResource(R.string.detail_share_statement)
+    val paymentShareTitle = stringResource(R.string.detail_payment_card_title)
     val dupMsg = stringResource(R.string.dps_duplicate_month_msg)
+    val reopenedMsg = stringResource(R.string.detail_reopened_snack)
+    val renewedSuccessMsg = stringResource(R.string.wizard_renew_success)
+    val closedSuccessMsg = stringResource(R.string.wizard_close_success)
+    val timeline = remember(account.startDateMillis, account.maturityDateMillis) {
+        AccountMetricsAndStatement.computeMaturityTimeline(
+            startDateMillis = account.startDateMillis,
+            maturityDateMillis = account.maturityDateMillis
+        )
+    }
 
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
@@ -210,6 +261,17 @@ fun AccountDetailScreen(
                             expanded = showOverflowMenu,
                             onDismissRequest = { showOverflowMenu = false }
                         ) {
+                            if (account.status == AccountStatus.ACTIVE) {
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.detail_maturity_action_btn)) },
+                                    leadingIcon = { Icon(Icons.Default.Autorenew, contentDescription = null) },
+                                    onClick = {
+                                        showOverflowMenu = false
+                                        showMaturityWizard = true
+                                    },
+                                    modifier = Modifier.testTag("detail_maturity_wizard_menu")
+                                )
+                            }
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.nav_go_home)) },
                                 leadingIcon = { Icon(Icons.Default.Home, contentDescription = null) },
@@ -251,8 +313,38 @@ fun AccountDetailScreen(
                     hideBalances = hideBalances,
                     showFullAccountNumber = showFullAccountNumber,
                     onToggleShowAccountNumber = { showFullAccountNumber = !showFullAccountNumber },
-                    onCopiedMessage = { msg -> scope.launch { snackbarHostState.showSnackbar(msg) } }
+                    onCopiedMessage = { msg -> scope.launch { snackbarHostState.showSnackbar(msg) } },
+                    onSharePaymentCard = { safeCardText ->
+                        onSuppressAutoLock()
+                        val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                            type = "text/plain"
+                            putExtra(Intent.EXTRA_SUBJECT, "${account.bankName} — ${account.nickname}")
+                            putExtra(Intent.EXTRA_TEXT, safeCardText)
+                        }
+                        context.startActivity(Intent.createChooser(sendIntent, paymentShareTitle))
+                    }
                 )
+            }
+
+            if (account.status == AccountStatus.CLOSED) {
+                item {
+                    AccountClosedStatusBanner(
+                        account = account,
+                        isBangla = isBangla,
+                        onReopenClick = {
+                            onReopenAccount(account.id)
+                            scope.launch { snackbarHostState.showSnackbar(reopenedMsg) }
+                        }
+                    )
+                }
+            } else if (timeline.hasMaturityDate && timeline.daysRemaining <= 30) {
+                item {
+                    AccountMaturityActionBanner(
+                        timeline = timeline,
+                        isBangla = isBangla,
+                        onOpenWizard = { showMaturityWizard = true }
+                    )
+                }
             }
 
             item {
@@ -337,4 +429,39 @@ fun AccountDetailScreen(
         previewImagePath = previewImagePath,
         onDismissPreviewImage = { previewImagePath = null }
     )
+
+    if (showMaturityWizard) {
+        AccountMaturityWizardSheet(
+            account = account,
+            transactions = transactions,
+            isBangla = isBangla,
+            onDismiss = { showMaturityWizard = false },
+            onConfirmRenew = { targetType, newAmount, newRate, newTenure, newStartMillis, newAutoRenewal, renewNote ->
+                showMaturityWizard = false
+                onRenewAccount(
+                    account.id,
+                    targetType,
+                    newAmount,
+                    newRate,
+                    newTenure,
+                    newStartMillis,
+                    newAutoRenewal,
+                    renewNote
+                ) { newId ->
+                    scope.launch { snackbarHostState.showSnackbar(renewedSuccessMsg) }
+                    if (newId != null) {
+                        onNavigateToAccount(newId)
+                    }
+                }
+            },
+            onConfirmEncashClose = { finalPayout, closeDateMillis, noteText ->
+                showMaturityWizard = false
+                onEncashCloseAccount(account.id, finalPayout, closeDateMillis, noteText) { ok ->
+                    if (ok) {
+                        scope.launch { snackbarHostState.showSnackbar(closedSuccessMsg) }
+                    }
+                }
+            }
+        )
+    }
 }

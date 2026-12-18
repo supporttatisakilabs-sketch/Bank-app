@@ -72,6 +72,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.example.data.local.AppLanguage
+import com.example.data.local.AccountType
 import com.example.data.local.TransactionType
 import com.example.ui.components.PinLockScreen
 import com.example.ui.screens.AccountDetailScreen
@@ -79,9 +80,11 @@ import com.example.ui.screens.AccountFormScreen
 import com.example.ui.screens.AccountsScreen
 import com.example.ui.screens.HomeScreen
 import com.example.ui.screens.ReportsScreen
+import com.example.ui.screens.SanchaypatraGoalScreen
 import com.example.ui.screens.SettingsScreen
 import com.example.ui.screens.SmsParserScreen
 import com.example.ui.screens.TransactionFormScreen
+import com.example.ui.screens.TransactionLedgerScreen
 import com.example.ui.theme.BankTrackerTheme
 import com.example.ui.viewmodel.BankTrackerViewModel
 import com.example.util.BanglaFormatters
@@ -94,8 +97,19 @@ sealed interface AppRoute {
     @Serializable data object Accounts : AppRoute
     @Serializable data object Reports : AppRoute
     @Serializable data object Settings : AppRoute
+    @Serializable data object TransactionLedger : AppRoute
+    @Serializable data object SanchaypatraGoal : AppRoute
     @Serializable data class AccountDetail(val accountId: String) : AppRoute
-    @Serializable data class AccountForm(val accountId: String? = null) : AppRoute
+    @Serializable data class AccountForm(
+        val accountId: String? = null,
+        val draftBank: String? = null,
+        val draftBranch: String? = null,
+        val draftType: String? = null,
+        val draftAmount: Double? = null,
+        val draftTenureMonths: Int? = null,
+        val draftRate: Double? = null,
+        val draftNickname: String? = null
+    ) : AppRoute
     @Serializable data class TransactionForm(
         val accountId: String? = null,
         val txId: String? = null,
@@ -407,7 +421,15 @@ private fun BankTrackerRoot(
                                 },
                                 onToggleHideBalances = {
                                     vm.setHideBalances(!uiState.settings.hideBalances)
-                                }
+                                },
+                                onOpenLedger = { navController.navigate(AppRoute.TransactionLedger) },
+                                onOpenSanchaypatraGoal = { navController.navigate(AppRoute.SanchaypatraGoal) },
+                                onOpenAccountFromRouting = { bank, branch ->
+                                    navController.navigate(AppRoute.AccountForm(draftBank = bank, draftBranch = branch))
+                                },
+                                onSaveCustomBranch = vm::saveCustomBranch,
+                                onDeleteCustomBranch = vm::deleteCustomBranch,
+                                onShowMessage = { msg -> scope.launch { snackbarHostState.showSnackbar(msg) } }
                             )
                         }
 
@@ -500,7 +522,47 @@ private fun BankTrackerRoot(
                                     vm.markDpsInstallmentPaidThisMonth(acc, note, cb)
                                 },
                                 onTogglePinned = vm::toggleAccountPinned,
-                                onSuppressAutoLock = vm::suppressNextAutoLock
+                                onSuppressAutoLock = vm::suppressNextAutoLock,
+                                onRenewAccount = vm::renewAccount,
+                                onEncashCloseAccount = vm::encashAndCloseAccount,
+                                onReopenAccount = { id -> vm.reopenAccount(id) },
+                                onNavigateToAccount = { newId ->
+                                    navController.navigate(AppRoute.AccountDetail(newId))
+                                }
+                            )
+                        }
+
+                        composable<AppRoute.TransactionLedger> {
+                            TransactionLedgerScreen(
+                                uiState = uiState,
+                                isBangla = isBangla,
+                                onBack = { navController.popBackStack() },
+                                onAddTransactionClick = { navController.navigate(AppRoute.TransactionForm()) },
+                                onEditTransactionClick = { accId, txId ->
+                                    navController.navigate(AppRoute.TransactionForm(accountId = accId, txId = txId))
+                                },
+                                onOpenAccountClick = { accId ->
+                                    navController.navigate(AppRoute.AccountDetail(accId))
+                                }
+                            )
+                        }
+
+                        composable<AppRoute.SanchaypatraGoal> {
+                            SanchaypatraGoalScreen(
+                                isBangla = isBangla,
+                                defaultSourceTaxRate = uiState.settings.defaultSourceTaxRate,
+                                onBack = { navController.popBackStack() },
+                                onOpenPrefilledAccountForm = { type, amount, tenure, rate, nicknameHint ->
+                                    navController.navigate(
+                                        AppRoute.AccountForm(
+                                            draftType = type.name,
+                                            draftAmount = amount,
+                                            draftTenureMonths = tenure,
+                                            draftRate = rate,
+                                            draftNickname = nicknameHint
+                                        )
+                                    )
+                                }
                             )
                         }
 
@@ -509,10 +571,20 @@ private fun BankTrackerRoot(
                             val existing = route.accountId?.let { id ->
                                 uiState.accounts.firstOrNull { it.id == id }
                             }
+                            val draftAccountType = route.draftType?.let { raw ->
+                                AccountType.entries.firstOrNull { it.name == raw }
+                            }
                             AccountFormScreen(
                                 existingAccount = existing,
                                 isBangla = isBangla,
                                 defaultTaxRate = uiState.settings.defaultSourceTaxRate,
+                                draftBank = route.draftBank,
+                                draftBranch = route.draftBranch,
+                                draftType = draftAccountType,
+                                draftAmount = route.draftAmount,
+                                draftTenureMonths = route.draftTenureMonths,
+                                draftRate = route.draftRate,
+                                draftNickname = route.draftNickname,
                                 customBranches = uiState.settings.customBranches,
                                 onSaveCustomBranch = vm::saveCustomBranch,
                                 onDeleteCustomBranch = vm::deleteCustomBranch,
