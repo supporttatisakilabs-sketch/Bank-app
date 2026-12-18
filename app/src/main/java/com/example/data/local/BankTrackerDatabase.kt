@@ -44,11 +44,23 @@ class BankConverters {
     @TypeConverter
     fun toAccountStatus(value: String): AccountStatus =
         AccountStatus.entries.firstOrNull { it.name == value } ?: AccountStatus.ACTIVE
+
+    @TypeConverter
+    fun fromVaultCategory(value: VaultCategory): String = value.name
+
+    @TypeConverter
+    fun toVaultCategory(value: String): VaultCategory =
+        VaultCategory.entries.firstOrNull { it.name == value } ?: VaultCategory.NOMINEE_DOC
 }
 
 @Database(
-    entities = [AccountEntity::class, TransactionEntity::class, SyncConflictEntity::class],
-    version = 3,
+    entities = [
+        AccountEntity::class,
+        TransactionEntity::class,
+        SyncConflictEntity::class,
+        FamilyVaultItemEntity::class
+    ],
+    version = 4,
     exportSchema = false
 )
 @TypeConverters(BankConverters::class)
@@ -73,6 +85,24 @@ abstract class BankTrackerDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `family_vault_items` (" +
+                        "`id` TEXT NOT NULL, " +
+                        "`accountId` TEXT NOT NULL DEFAULT '', " +
+                        "`holder` TEXT NOT NULL DEFAULT 'SELF', " +
+                        "`category` TEXT NOT NULL DEFAULT 'NOMINEE_DOC', " +
+                        "`title` TEXT NOT NULL, " +
+                        "`referenceCode` TEXT NOT NULL DEFAULT '', " +
+                        "`note` TEXT NOT NULL DEFAULT '', " +
+                        "`updatedAt` INTEGER NOT NULL DEFAULT 0, " +
+                        "`is_deleted` INTEGER NOT NULL DEFAULT 0, " +
+                        "PRIMARY KEY(`id`))"
+                )
+            }
+        }
+
         fun getInstance(context: Context): BankTrackerDatabase {
             return INSTANCE ?: synchronized(this) {
                 INSTANCE ?: Room.databaseBuilder(
@@ -80,7 +110,7 @@ abstract class BankTrackerDatabase : RoomDatabase() {
                     BankTrackerDatabase::class.java,
                     "bank_tracker.db"
                 )
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
                     .build()
                     .also { INSTANCE = it }
             }

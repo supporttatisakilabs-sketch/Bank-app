@@ -37,6 +37,7 @@ import com.example.util.BanglaFormatters
 import com.example.util.CalendarEventType
 import com.example.util.CalendarMilestoneEvent
 import com.example.util.FilteredReportsBundle
+import com.example.util.TaxAndLiquidityCalculator
 import kotlin.math.abs
 
 @Composable
@@ -46,7 +47,24 @@ fun ReportsCashflowTab(
     hideBalances: Boolean = false,
     onAccountClick: (String) -> Unit
 ) {
+    val liquidityReport = androidx.compose.runtime.remember(
+        bundle.filteredAccounts,
+        bundle.filteredTransactions,
+        isBangla
+    ) {
+        TaxAndLiquidityCalculator.analyzeLiquidityAndFdrLadder(
+            accounts = bundle.filteredAccounts,
+            transactions = bundle.filteredTransactions,
+            isBangla = isBangla
+        )
+    }
+
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        ReportsLiquidityLadderCard(
+            report = liquidityReport,
+            isBangla = isBangla,
+            hideBalances = hideBalances
+        )
         MonthlyCashflowExecutiveCard(
             bundle = bundle,
             isBangla = isBangla,

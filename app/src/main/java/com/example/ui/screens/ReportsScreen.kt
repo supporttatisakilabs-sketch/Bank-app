@@ -40,8 +40,11 @@ import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.local.AccountHolder
 import com.example.data.local.AccountType
+import com.example.data.local.FamilyVaultItemEntity
 import com.example.ui.viewmodel.BankTrackerUiState
+import com.example.util.FiscalYearTaxSummary
 import com.example.util.ReportsAnalytics
+import com.example.util.TaxAndLiquidityCalculator
 
 private val ToolsFormSaver = listSaver<ReportsToolsFormState, Any>(
     save = { s ->
@@ -79,20 +82,36 @@ private val ToolsFormSaver = listSaver<ReportsToolsFormState, Any>(
 fun ReportsScreen(
     uiState: BankTrackerUiState,
     isBangla: Boolean,
+    initialTab: Int = 0,
     onAccountClick: (String) -> Unit,
     onExportPdfToUri: (Uri, Boolean, AccountHolder?, (Result<Unit>) -> Unit) -> Unit,
     onGenerateSharePdfUri: (Boolean, AccountHolder?, (Result<Uri>) -> Unit) -> Unit,
+    onExportTaxPdfToUri: (Uri, FiscalYearTaxSummary, Boolean, (Result<Unit>) -> Unit) -> Unit = { _, _, _, cb -> cb(Result.success(Unit)) },
+    onExportTaxCsvToUri: (Uri, FiscalYearTaxSummary, Boolean, (Result<Unit>) -> Unit) -> Unit = { _, _, _, cb -> cb(Result.success(Unit)) },
+    onGenerateShareTaxPdfUri: (FiscalYearTaxSummary, Boolean, (Result<Uri>) -> Unit) -> Unit = { _, _, cb -> },
+    onToggleEtin: (Boolean) -> Unit = {},
+    onQuickUpdateNominee: (String, String) -> Unit = { _, _ -> },
+    onSaveVaultItem: (FamilyVaultItemEntity) -> Unit = {},
+    onDeleteVaultItem: (String) -> Unit = {},
     onSuppressAutoLock: () -> Unit,
     onShowMessage: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
 
-    var selectedTabIndex by rememberSaveable { mutableIntStateOf(0) }
-    var selectedHolderOrdinal by rememberSaveable { mutableIntStateOf(-1) }
+    var selectedTabIndex by rememberSaveable(initialTab) { mutableIntStateOf(initialTab.coerceIn(0, 3)) }
+    var selectedHolderOrdinal by rememberSaveable(uiState.settings.selectedMemberProfile) {
+        mutableIntStateOf(uiState.settings.selectedMemberProfile?.ordinal ?: -1)
+    }
     var cashflowMonths by rememberSaveable { mutableIntStateOf(6) }
     var exportFilteredOnly by rememberSaveable { mutableStateOf(true) }
     var inflationSlider by rememberSaveable { mutableFloatStateOf(9.0f) }
+
+    val availableFys = remember { TaxAndLiquidityCalculator.availableFiscalYears() }
+    var selectedFyStartYear by rememberSaveable { mutableIntStateOf(availableFys.first().startYear) }
+    val selectedFy = remember(availableFys, selectedFyStartYear) {
+        availableFys.firstOrNull { it.startYear == selectedFyStartYear } ?: availableFys.first()
+    }
 
     val firstFdr = remember(uiState.accounts) {
         uiState.accounts.firstOrNull { !it.deleted && it.accountType == AccountType.FDR }
@@ -114,28 +133,71 @@ fun ReportsScreen(
     val activePdfScope: AccountHolder? = if (selectedHolder != null && exportFilteredOnly) selectedHolder else null
 
     val bundle = remember(
-        uiState.accounts,
-        uiState.transactions,
+        uiState.allAccounts,
+        uiState.allTransactions,
         selectedHolder,
         cashflowMonths,
         isBangla
     ) {
         ReportsAnalytics.buildFilteredReport(
-            accounts = uiState.accounts,
-            transactions = uiState.transactions,
+            accounts = uiState.allAccounts,
+            transactions = uiState.allTransactions,
             selectedHolder = selectedHolder,
             cashflowMonths = cashflowMonths,
             isBangla = isBangla
         )
     }
 
+    val taxSummary = remember(
+        bundle.filteredAccounts,
+        bundle.filteredTransactions,
+        selectedFy,
+        uiState.settings.hasEtinCertificate
+    ) {
+        TaxAndLiquidityCalculator.calculateFiscalYearTaxSummary(
+            accounts = bundle.filteredAccounts,
+            transactions = bundle.filteredTransactions,
+            fiscalYear = selectedFy,
+            hasEtin = uiState.settings.hasEtinCertificate
+        )
+    }
+
     val pdfSavedMsg = stringResource(R.string.reports_pdf_saved)
+    val taxSavedMsg = stringResource(R.string.tax_export_saved)
     val savePdfLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("application/pdf"),
         onResult = { uri ->
             if (uri != null) {
                 onExportPdfToUri(uri, isBangla, activePdfScope) { res ->
                     res.onSuccess { onShowMessage(pdfSavedMsg) }
+                        .onFailure { err ->
+                            onShowMessage(context.getString(R.string.reports_pdf_error, err.localizedMessage ?: ""))
+                        }
+                }
+            }
+        }
+    )
+
+    val saveTaxPdfLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/pdf"),
+        onResult = { uri ->
+            if (uri != null) {
+                onExportTaxPdfToUri(uri, taxSummary, isBangla) { res ->
+                    res.onSuccess { onShowMessage(taxSavedMsg) }
+                        .onFailure { err ->
+                            onShowMessage(context.getString(R.string.reports_pdf_error, err.localizedMessage ?: ""))
+                        }
+                }
+            }
+        }
+    )
+
+    val saveTaxCsvLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("text/csv"),
+        onResult = { uri ->
+            if (uri != null) {
+                onExportTaxCsvToUri(uri, taxSummary, isBangla) { res ->
+                    res.onSuccess { onShowMessage(taxSavedMsg) }
                         .onFailure { err ->
                             onShowMessage(context.getString(R.string.reports_pdf_error, err.localizedMessage ?: ""))
                         }
@@ -155,6 +217,24 @@ fun ReportsScreen(
                 onSuppressAutoLock()
                 context.startActivity(
                     Intent.createChooser(shareIntent, context.getString(R.string.reports_export_pdf_share))
+                )
+            }.onFailure { err ->
+                onShowMessage(context.getString(R.string.reports_pdf_error, err.localizedMessage ?: ""))
+            }
+        }
+    }
+
+    val shareTaxPdfAction = {
+        onGenerateShareTaxPdfUri(taxSummary, isBangla) { res ->
+            res.onSuccess { uri ->
+                val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                    type = "application/pdf"
+                    putExtra(Intent.EXTRA_STREAM, uri)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+                onSuppressAutoLock()
+                context.startActivity(
+                    Intent.createChooser(shareIntent, context.getString(R.string.tax_share_pdf))
                 )
             }.onFailure { err ->
                 onShowMessage(context.getString(R.string.reports_pdf_error, err.localizedMessage ?: ""))
@@ -246,6 +326,35 @@ fun ReportsScreen(
                         bundle = bundle,
                         isBangla = isBangla,
                         hideBalances = uiState.settings.hideBalances,
+                        onAccountClick = onAccountClick
+                    )
+                    2 -> ReportsTaxVaultTab(
+                        fiscalYears = availableFys,
+                        selectedFiscalYear = selectedFy,
+                        onSelectFiscalYear = { selectedFyStartYear = it.startYear },
+                        hasEtin = uiState.settings.hasEtinCertificate,
+                        onToggleEtin = onToggleEtin,
+                        taxSummary = taxSummary,
+                        taxAndRisk = bundle.taxAndRisk,
+                        vaultItems = if (selectedHolder == null) {
+                            uiState.vaultItems
+                        } else {
+                            uiState.vaultItems.filter { it.holder == selectedHolder }
+                        },
+                        isBangla = isBangla,
+                        hideBalances = uiState.settings.hideBalances,
+                        onExportTaxPdfClick = {
+                            onSuppressAutoLock()
+                            saveTaxPdfLauncher.launch("fy_tax_summary_${selectedFy.startYear}.pdf")
+                        },
+                        onExportTaxCsvClick = {
+                            onSuppressAutoLock()
+                            saveTaxCsvLauncher.launch("fy_tax_summary_${selectedFy.startYear}.csv")
+                        },
+                        onShareTaxPdfClick = shareTaxPdfAction,
+                        onQuickUpdateNominee = onQuickUpdateNominee,
+                        onSaveVaultItem = onSaveVaultItem,
+                        onDeleteVaultItem = onDeleteVaultItem,
                         onAccountClick = onAccountClick
                     )
                     else -> ReportsToolsTab(

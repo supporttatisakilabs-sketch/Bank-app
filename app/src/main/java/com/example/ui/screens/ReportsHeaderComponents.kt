@@ -264,6 +264,7 @@ fun ReportsSegmentedTabBar(
     val tabs = listOf(
         R.string.reports_tab_overview,
         R.string.reports_tab_cashflow,
+        R.string.reports_tab_tax_vault,
         R.string.reports_tab_tools
     )
     Surface(

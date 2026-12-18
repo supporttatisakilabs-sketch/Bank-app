@@ -38,6 +38,7 @@ import com.example.data.local.AccountEntity
 import com.example.data.local.AccountHolder
 import com.example.data.local.AccountStatus
 import com.example.data.local.AccountType
+import com.example.ui.components.GlobalMemberSwitcherStrip
 import com.example.ui.viewmodel.BankTrackerUiState
 import com.example.util.AccountMetricsAndStatement
 import com.example.util.FinancialCalculator
@@ -51,6 +52,7 @@ fun AccountsScreen(
     onQuickAddTransaction: (String) -> Unit = {},
     onQuickMarkDpsPaid: (AccountEntity) -> Unit = {},
     onTogglePinned: (String) -> Unit = {},
+    onSelectMemberProfile: (AccountHolder?) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     var searchQuery by remember { mutableStateOf("") }
@@ -164,6 +166,15 @@ fun AccountsScreen(
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold
             )
+        }
+
+        if (uiState.allAccounts.any { !it.deleted }) {
+            item {
+                GlobalMemberSwitcherStrip(
+                    selectedHolder = uiState.settings.selectedMemberProfile,
+                    onSelectHolder = onSelectMemberProfile
+                )
+            }
         }
 
         if (uiState.accounts.isNotEmpty()) {

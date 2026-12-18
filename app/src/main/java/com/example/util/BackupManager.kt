@@ -3,6 +3,7 @@ package com.example.util
 import android.content.Context
 import com.example.data.directory.CustomBranchRecord
 import com.example.data.local.AccountEntity
+import com.example.data.local.FamilyVaultItemEntity
 import com.example.data.local.TransactionEntity
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
@@ -12,11 +13,12 @@ import java.io.OutputStream
 
 @Serializable
 data class BankTrackerBackupPayload(
-    val version: Int = 2,
+    val version: Int = 3,
     val exportedAtMillis: Long = System.currentTimeMillis(),
     val accounts: List<AccountEntity>,
     val transactions: List<TransactionEntity>,
-    val customBranches: List<CustomBranchRecord> = emptyList()
+    val customBranches: List<CustomBranchRecord> = emptyList(),
+    val vaultItems: List<FamilyVaultItemEntity> = emptyList()
 )
 
 object BackupManager {
@@ -101,12 +103,14 @@ object BackupManager {
         outputStream: OutputStream,
         accounts: List<AccountEntity>,
         transactions: List<TransactionEntity>,
-        customBranches: List<CustomBranchRecord> = emptyList()
+        customBranches: List<CustomBranchRecord> = emptyList(),
+        vaultItems: List<FamilyVaultItemEntity> = emptyList()
     ) {
         val payload = BankTrackerBackupPayload(
             accounts = accounts.filter { !it.deleted },
             transactions = transactions.filter { !it.deleted },
-            customBranches = customBranches
+            customBranches = customBranches,
+            vaultItems = vaultItems.filter { !it.deleted }
         )
         val encoded = json.encodeToString(payload)
         outputStream.write(encoded.toByteArray(Charsets.UTF_8))

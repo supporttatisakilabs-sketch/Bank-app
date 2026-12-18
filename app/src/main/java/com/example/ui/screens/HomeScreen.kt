@@ -85,12 +85,16 @@ import com.example.R
 import com.example.data.directory.BangladeshBankCatalog
 import com.example.data.directory.CustomBranchRecord
 import com.example.data.local.AccountEntity
+import com.example.data.local.AccountHolder
 import com.example.data.local.AccountStatus
 import com.example.data.local.AccountType
 import com.example.data.local.maskedLast4
+import com.example.ui.components.BatchDpsPaymentBottomSheet
 import com.example.ui.components.ChartSlice
 import com.example.ui.components.GlobalBranchSearchBottomSheet
+import com.example.ui.components.GlobalMemberSwitcherStrip
 import com.example.ui.components.HomeMonthlyPulseCard
+import com.example.ui.components.HomeTaxNomineeAlertCard
 import com.example.ui.components.HomeWorkflowShortcutStrip
 import com.example.ui.components.InteractiveDonutChart
 import com.example.ui.components.RoutingLookupResultDialog
@@ -123,6 +127,9 @@ fun HomeScreen(
     onOpenAccountFromRouting: (bankName: String, branchName: String) -> Unit = { _, _ -> },
     onSaveCustomBranch: (CustomBranchRecord) -> Unit = {},
     onDeleteCustomBranch: (String) -> Unit = {},
+    onSelectMemberProfile: (AccountHolder?) -> Unit = {},
+    onBatchPayDueDps: (List<Pair<AccountEntity, Double>>) -> Unit = {},
+    onOpenTaxVaultTab: () -> Unit = {},
     onShowMessage: (String) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
@@ -131,9 +138,14 @@ fun HomeScreen(
     var searchQuery by remember { mutableStateOf("") }
     var showGoalDialog by remember { mutableStateOf(false) }
     var showRoutingLookupSheet by remember { mutableStateOf(false) }
+    var showBatchDpsSheet by remember { mutableStateOf(false) }
     var routingSelection by remember { mutableStateOf<Pair<String, String>?>(null) }
     var goalInput by remember { mutableStateOf("") }
     var goalError by remember { mutableStateOf(false) }
+
+    val missingNomineeCount = remember(uiState.accounts) {
+        uiState.accounts.count { !it.deleted && it.status == AccountStatus.ACTIVE && it.nomineeName.isBlank() }
+    }
 
     val txByAccount = remember(uiState.transactions) {
         uiState.transactions.groupBy { it.accountId }
@@ -239,6 +251,16 @@ fun HomeScreen(
                     state = uiState.syncIndicator,
                     isBangla = isBangla,
                     onClick = onSyncPillClick
+                )
+            }
+        }
+
+        // 1b. Global Member / Profile Switcher
+        if (uiState.allAccounts.any { !it.deleted }) {
+            item {
+                GlobalMemberSwitcherStrip(
+                    selectedHolder = uiState.settings.selectedMemberProfile,
+                    onSelectHolder = onSelectMemberProfile
                 )
             }
         }
@@ -556,14 +578,28 @@ fun HomeScreen(
             }
         }
 
-        // 3b. Monthly Deposit Pulse & Clean 4-Action Workflow Strip
+        // 3b. Monthly Deposit Pulse, Tax/Nominee Alert & Clean 4-Action Workflow Strip
         if (uiState.accounts.any { !it.deleted && it.status == AccountStatus.ACTIVE }) {
             item {
                 HomeMonthlyPulseCard(
                     pulse = uiState.monthlyDepositPulse,
                     isBangla = isBangla,
                     hideBalances = hideBalances,
-                    onOpenLedger = onOpenLedger
+                    onOpenLedger = onOpenLedger,
+                    onBatchPayDueClick = if (uiState.unpaidDpsCandidates.isNotEmpty()) {
+                        { showBatchDpsSheet = true }
+                    } else {
+                        null
+                    }
+                )
+            }
+        }
+        if (missingNomineeCount > 0) {
+            item {
+                HomeTaxNomineeAlertCard(
+                    missingNomineeCount = missingNomineeCount,
+                    isBangla = isBangla,
+                    onOpenTaxVault = onOpenTaxVaultTab
                 )
             }
         }
@@ -1152,6 +1188,18 @@ fun HomeScreen(
                         Text(stringResource(R.string.detail_cancel))
                     }
                 }
+            }
+        )
+    }
+
+    if (showBatchDpsSheet && uiState.unpaidDpsCandidates.isNotEmpty()) {
+        BatchDpsPaymentBottomSheet(
+            candidates = uiState.unpaidDpsCandidates,
+            isBangla = isBangla,
+            onDismiss = { showBatchDpsSheet = false },
+            onConfirmPay = { selectedItems ->
+                showBatchDpsSheet = false
+                onBatchPayDueDps(selectedItems)
             }
         )
     }

@@ -95,7 +95,7 @@ import kotlinx.serialization.Serializable
 sealed interface AppRoute {
     @Serializable data object Home : AppRoute
     @Serializable data object Accounts : AppRoute
-    @Serializable data object Reports : AppRoute
+    @Serializable data class Reports(val initialTab: Int = 0) : AppRoute
     @Serializable data object Settings : AppRoute
     @Serializable data object TransactionLedger : AppRoute
     @Serializable data object SanchaypatraGoal : AppRoute
@@ -124,11 +124,13 @@ class MainActivity : AppCompatActivity() {
 
     private var viewModelRef: BankTrackerViewModel? = null
     private var wasStopped = false
+    private var pendingWidgetRoute by mutableStateOf<String?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val initialSharedSms = extractSharedText(intent)
+        pendingWidgetRoute = extractWidgetRoute(intent)
 
         setContent {
             val vm: BankTrackerViewModel = viewModel(factory = BankTrackerViewModel.Factory)
@@ -170,7 +172,12 @@ class MainActivity : AppCompatActivity() {
                         onRequestBiometric = launchBiometric
                     )
                 } else {
-                    BankTrackerRoot(vm = vm, isBangla = isBangla)
+                    BankTrackerRoot(
+                        vm = vm,
+                        isBangla = isBangla,
+                        pendingWidgetRoute = pendingWidgetRoute,
+                        onClearWidgetRoute = { pendingWidgetRoute = null }
+                    )
                 }
             }
         }
@@ -181,6 +188,9 @@ class MainActivity : AppCompatActivity() {
         val sharedText = extractSharedText(intent)
         if (!sharedText.isNullOrBlank()) {
             viewModelRef?.setIncomingSharedSms(sharedText)
+        }
+        extractWidgetRoute(intent)?.let { route ->
+            pendingWidgetRoute = route
         }
     }
 
@@ -209,6 +219,18 @@ class MainActivity : AppCompatActivity() {
         return null
     }
 
+    private fun extractWidgetRoute(intent: Intent?): String? {
+        return intent?.getStringExtra(EXTRA_WIDGET_ROUTE)?.takeIf {
+            it == WIDGET_ROUTE_TX_FORM || it == WIDGET_ROUTE_SMS_PARSER
+        }
+    }
+
+    companion object {
+        const val EXTRA_WIDGET_ROUTE = "extra_widget_route"
+        const val WIDGET_ROUTE_TX_FORM = "transaction_form"
+        const val WIDGET_ROUTE_SMS_PARSER = "sms_parser"
+    }
+
     private fun showBiometricPrompt(onSuccess: () -> Unit) {
         val executor = ContextCompat.getMainExecutor(this)
         val prompt = BiometricPrompt(
@@ -234,7 +256,9 @@ class MainActivity : AppCompatActivity() {
 @Composable
 private fun BankTrackerRoot(
     vm: BankTrackerViewModel,
-    isBangla: Boolean
+    isBangla: Boolean,
+    pendingWidgetRoute: String? = null,
+    onClearWidgetRoute: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val uiState by vm.uiState.collectAsStateWithLifecycle()
@@ -259,9 +283,25 @@ private fun BankTrackerRoot(
         }
     }
 
+    LaunchedEffect(pendingWidgetRoute) {
+        when (pendingWidgetRoute) {
+            MainActivity.WIDGET_ROUTE_TX_FORM -> {
+                onClearWidgetRoute()
+                navController.navigate(AppRoute.TransactionForm()) { launchSingleTop = true }
+            }
+            MainActivity.WIDGET_ROUTE_SMS_PARSER -> {
+                onClearWidgetRoute()
+                navController.navigate(AppRoute.SmsParser()) { launchSingleTop = true }
+            }
+        }
+    }
+
     val dupMonthMsg = stringResource(R.string.dps_duplicate_month_msg)
     val paidLabel = stringResource(R.string.dps_mark_month_paid)
     val smsDefaultNote = stringResource(R.string.sms_default_note)
+    val batchPaidMsg = stringResource(R.string.batch_dps_paid_snack)
+    val batchNoneMsg = stringResource(R.string.batch_dps_none_snack)
+    val smsBatchSavedMsg = stringResource(R.string.sms_batch_saved_snack)
 
     val goHome: () -> Unit = {
         if (!navController.popBackStack<AppRoute.Home>(inclusive = false)) {
@@ -276,10 +316,10 @@ private fun BankTrackerRoot(
         } else {
             navController.navigate(route) {
                 popUpTo(navController.graph.findStartDestination().id) {
-                    saveState = true
+                    saveState = route !is AppRoute.Reports || route.initialTab == 0
                 }
                 launchSingleTop = true
-                restoreState = true
+                restoreState = route !is AppRoute.Reports || route.initialTab == 0
             }
         }
     }
@@ -312,7 +352,7 @@ private fun BankTrackerRoot(
                     )
                     NavigationRailItem(
                         selected = currentDest?.hasRoute<AppRoute.Reports>() == true,
-                        onClick = { navigateTopLevel(AppRoute.Reports) },
+                        onClick = { navigateTopLevel(AppRoute.Reports()) },
                         icon = { Icon(Icons.Default.Assessment, contentDescription = stringResource(R.string.nav_reports), modifier = Modifier.size(20.dp)) },
                         label = { Text(stringResource(R.string.nav_reports), style = MaterialTheme.typography.labelSmall) }
                     )
@@ -364,7 +404,7 @@ private fun BankTrackerRoot(
                             )
                             NavigationBarItem(
                                 selected = currentDest?.hasRoute<AppRoute.Reports>() == true,
-                                onClick = { navigateTopLevel(AppRoute.Reports) },
+                                onClick = { navigateTopLevel(AppRoute.Reports()) },
                                 icon = { Icon(Icons.Default.Assessment, contentDescription = stringResource(R.string.nav_reports), modifier = Modifier.size(20.dp)) },
                                 label = { Text(stringResource(R.string.nav_reports), style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                                 modifier = Modifier.testTag("nav_tab_reports")
@@ -402,7 +442,7 @@ private fun BankTrackerRoot(
                                 onAccountClick = { id -> navController.navigate(AppRoute.AccountDetail(id)) },
                                 onAddAccountClick = { navController.navigate(AppRoute.AccountForm()) },
                                 onPasteSmsClick = { navController.navigate(AppRoute.SmsParser()) },
-                                onOpenReportsCalendar = { navigateTopLevel(AppRoute.Reports) },
+                                onOpenReportsCalendar = { navigateTopLevel(AppRoute.Reports()) },
                                 onSetSavingsGoal = { target -> vm.setSavingsGoalTarget(target) },
                                 onSnoozeReminder = { accountId, days ->
                                     vm.snoozeReminder(accountId, days)
@@ -429,6 +469,18 @@ private fun BankTrackerRoot(
                                 },
                                 onSaveCustomBranch = vm::saveCustomBranch,
                                 onDeleteCustomBranch = vm::deleteCustomBranch,
+                                onSelectMemberProfile = vm::setSelectedMemberProfile,
+                                onBatchPayDueDps = { items ->
+                                    vm.payBatchDpsInstallments(items, paidLabel) { count ->
+                                        val msg = if (count > 0) {
+                                            String.format(batchPaidMsg, BanglaFormatters.formatInt(count, isBangla))
+                                        } else {
+                                            batchNoneMsg
+                                        }
+                                        scope.launch { snackbarHostState.showSnackbar(msg) }
+                                    }
+                                },
+                                onOpenTaxVaultTab = { navigateTopLevel(AppRoute.Reports(initialTab = 2)) },
                                 onShowMessage = { msg -> scope.launch { snackbarHostState.showSnackbar(msg) } }
                             )
                         }
@@ -449,17 +501,27 @@ private fun BankTrackerRoot(
                                         }
                                     }
                                 },
-                                onTogglePinned = vm::toggleAccountPinned
+                                onTogglePinned = vm::toggleAccountPinned,
+                                onSelectMemberProfile = vm::setSelectedMemberProfile
                             )
                         }
 
-                        composable<AppRoute.Reports> {
+                        composable<AppRoute.Reports> { backStackEntry ->
+                            val route = backStackEntry.toRoute<AppRoute.Reports>()
                             ReportsScreen(
                                 uiState = uiState,
                                 isBangla = isBangla,
+                                initialTab = route.initialTab,
                                 onAccountClick = { id -> navController.navigate(AppRoute.AccountDetail(id)) },
                                 onExportPdfToUri = vm::exportPdfToUri,
                                 onGenerateSharePdfUri = vm::generateSharePdfUri,
+                                onExportTaxPdfToUri = vm::exportTaxPdfToUri,
+                                onExportTaxCsvToUri = vm::exportTaxCsvToUri,
+                                onGenerateShareTaxPdfUri = vm::generateShareTaxPdfUri,
+                                onToggleEtin = vm::setHasEtinCertificate,
+                                onQuickUpdateNominee = vm::updateAccountNominee,
+                                onSaveVaultItem = vm::saveVaultItem,
+                                onDeleteVaultItem = vm::deleteVaultItem,
                                 onSuppressAutoLock = vm::suppressNextAutoLock,
                                 onShowMessage = { msg -> scope.launch { snackbarHostState.showSnackbar(msg) } }
                             )
@@ -498,8 +560,8 @@ private fun BankTrackerRoot(
 
                         composable<AppRoute.AccountDetail> { backStackEntry ->
                             val route = backStackEntry.toRoute<AppRoute.AccountDetail>()
-                            val account = uiState.accounts.firstOrNull { it.id == route.accountId }
-                            val accountTx = uiState.transactions.filter { it.accountId == route.accountId }
+                            val account = uiState.allAccounts.firstOrNull { it.id == route.accountId }
+                            val accountTx = uiState.allTransactions.filter { it.accountId == route.accountId }
                             AccountDetailScreen(
                                 account = account,
                                 transactions = accountTx,
@@ -528,7 +590,8 @@ private fun BankTrackerRoot(
                                 onReopenAccount = { id -> vm.reopenAccount(id) },
                                 onNavigateToAccount = { newId ->
                                     navController.navigate(AppRoute.AccountDetail(newId))
-                                }
+                                },
+                                onReconcileAccount = vm::reconcileAccountBalance
                             )
                         }
 
@@ -543,7 +606,12 @@ private fun BankTrackerRoot(
                                 },
                                 onOpenAccountClick = { accId ->
                                     navController.navigate(AppRoute.AccountDetail(accId))
-                                }
+                                },
+                                onExportLedgerPdfToUri = vm::exportFilteredLedgerPdfToUri,
+                                onExportLedgerCsvToUri = vm::exportFilteredLedgerCsvToUri,
+                                onGenerateShareLedgerPdfUri = vm::generateShareLedgerPdfUri,
+                                onSuppressAutoLock = vm::suppressNextAutoLock,
+                                onShowMessage = { msg -> scope.launch { snackbarHostState.showSnackbar(msg) } }
                             )
                         }
 
@@ -569,7 +637,7 @@ private fun BankTrackerRoot(
                         composable<AppRoute.AccountForm> { backStackEntry ->
                             val route = backStackEntry.toRoute<AppRoute.AccountForm>()
                             val existing = route.accountId?.let { id ->
-                                uiState.accounts.firstOrNull { it.id == id }
+                                uiState.allAccounts.firstOrNull { it.id == id }
                             }
                             val draftAccountType = route.draftType?.let { raw ->
                                 AccountType.entries.firstOrNull { it.name == raw }
@@ -599,13 +667,13 @@ private fun BankTrackerRoot(
                         composable<AppRoute.TransactionForm> { backStackEntry ->
                             val route = backStackEntry.toRoute<AppRoute.TransactionForm>()
                             val existingTx = route.txId?.let { id ->
-                                uiState.transactions.firstOrNull { it.id == id }
+                                uiState.allTransactions.firstOrNull { it.id == id }
                             }
                             val draftType = route.draftType?.let { raw ->
                                 TransactionType.entries.firstOrNull { it.name == raw }
                             }
                             TransactionFormScreen(
-                                accounts = uiState.accounts,
+                                accounts = uiState.allAccounts,
                                 initialAccountId = route.accountId,
                                 existingTransaction = existingTx,
                                 initialAmount = route.draftAmount,
@@ -629,7 +697,8 @@ private fun BankTrackerRoot(
                         composable<AppRoute.SmsParser> { backStackEntry ->
                             val route = backStackEntry.toRoute<AppRoute.SmsParser>()
                             SmsParserScreen(
-                                accounts = uiState.accounts,
+                                accounts = uiState.allAccounts,
+                                existingTransactions = uiState.allTransactions,
                                 initialSmsText = route.initialText,
                                 isBangla = isBangla,
                                 onBack = { navController.popBackStack() },
@@ -643,7 +712,18 @@ private fun BankTrackerRoot(
                                             draftNotes = smsDefaultNote
                                         )
                                     )
-                                }
+                                },
+                                onSaveBatchSmsTransactions = { txs ->
+                                    vm.saveBatchSmsTransactions(txs) { savedCount ->
+                                        val msg = String.format(
+                                            smsBatchSavedMsg,
+                                            BanglaFormatters.formatInt(savedCount, isBangla)
+                                        )
+                                        scope.launch { snackbarHostState.showSnackbar(msg) }
+                                        navController.popBackStack()
+                                    }
+                                },
+                                onShowMessage = { msg -> scope.launch { snackbarHostState.showSnackbar(msg) } }
                             )
                         }
                     }

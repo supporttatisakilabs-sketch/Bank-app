@@ -1,5 +1,9 @@
 package com.example.ui.screens
 
+import android.content.Intent
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
@@ -26,8 +30,11 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.filled.ReceiptLong
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.TableChart
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -51,6 +58,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -67,6 +75,7 @@ import com.example.util.BanglaFormatters
 import com.example.util.LedgerPeriodFilter
 import com.example.util.LedgerTypeFilter
 import com.example.util.MonthlyPulseAndPaymentCard
+import com.example.util.UnifiedLedgerResult
 import com.example.util.UnifiedTransactionRow
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -77,31 +86,63 @@ fun TransactionLedgerScreen(
     onBack: () -> Unit,
     onAddTransactionClick: () -> Unit,
     onEditTransactionClick: (accountId: String, txId: String) -> Unit,
-    onOpenAccountClick: (accountId: String) -> Unit
+    onOpenAccountClick: (accountId: String) -> Unit,
+    onExportLedgerPdfToUri: (Uri, UnifiedLedgerResult, Boolean, (Result<Unit>) -> Unit) -> Unit = { _, _, _, cb -> cb(Result.success(Unit)) },
+    onExportLedgerCsvToUri: (Uri, UnifiedLedgerResult, Boolean, (Result<Unit>) -> Unit) -> Unit = { _, _, _, cb -> cb(Result.success(Unit)) },
+    onGenerateShareLedgerPdfUri: (UnifiedLedgerResult, Boolean, (Result<Uri>) -> Unit) -> Unit = { _, _, _ -> },
+    onSuppressAutoLock: () -> Unit = {},
+    onShowMessage: (String) -> Unit = {}
 ) {
+    val context = LocalContext.current
     val hideBalances = uiState.settings.hideBalances
     var query by remember { mutableStateOf("") }
     var periodFilter by remember { mutableStateOf(LedgerPeriodFilter.ALL) }
     var typeFilter by remember { mutableStateOf(LedgerTypeFilter.ALL) }
-    var holderFilter by remember { mutableStateOf<AccountHolder?>(null) }
+    var holderFilter by remember(uiState.settings.selectedMemberProfile) {
+        mutableStateOf(uiState.settings.selectedMemberProfile)
+    }
 
     val ledgerResult = remember(
-        uiState.accounts,
-        uiState.transactions,
+        uiState.allAccounts,
+        uiState.allTransactions,
         query,
         periodFilter,
         typeFilter,
         holderFilter
     ) {
         MonthlyPulseAndPaymentCard.filterUnifiedTransactions(
-            accounts = uiState.accounts,
-            transactions = uiState.transactions,
+            accounts = uiState.allAccounts,
+            transactions = uiState.allTransactions,
             query = query,
             periodFilter = periodFilter,
             typeFilter = typeFilter,
             holderFilter = holderFilter
         )
     }
+
+    val savedMsg = stringResource(R.string.ledger_export_saved)
+    val savePdfLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/pdf"),
+        onResult = { uri ->
+            if (uri != null) {
+                onExportLedgerPdfToUri(uri, ledgerResult, isBangla) { res ->
+                    res.onSuccess { onShowMessage(savedMsg) }
+                        .onFailure { onShowMessage(it.localizedMessage ?: "Export error") }
+                }
+            }
+        }
+    )
+    val saveCsvLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("text/csv"),
+        onResult = { uri ->
+            if (uri != null) {
+                onExportLedgerCsvToUri(uri, ledgerResult, isBangla) { res ->
+                    res.onSuccess { onShowMessage(savedMsg) }
+                        .onFailure { onShowMessage(it.localizedMessage ?: "Export error") }
+                }
+            }
+        }
+    )
 
     Scaffold(
         topBar = {
@@ -116,6 +157,58 @@ fun TransactionLedgerScreen(
                 navigationIcon = {
                     IconButton(onClick = onBack, modifier = Modifier.testTag("ledger_back_button")) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                    }
+                },
+                actions = {
+                    if (ledgerResult.rows.isNotEmpty()) {
+                        IconButton(
+                            onClick = {
+                                onSuppressAutoLock()
+                                saveCsvLauncher.launch("ledger_statement.csv")
+                            },
+                            modifier = Modifier.testTag("ledger_export_csv_btn")
+                        ) {
+                            Icon(
+                                Icons.Default.TableChart,
+                                contentDescription = stringResource(R.string.ledger_export_csv_cd)
+                            )
+                        }
+                        IconButton(
+                            onClick = {
+                                onSuppressAutoLock()
+                                savePdfLauncher.launch("ledger_statement.pdf")
+                            },
+                            modifier = Modifier.testTag("ledger_export_pdf_btn")
+                        ) {
+                            Icon(
+                                Icons.Default.PictureAsPdf,
+                                contentDescription = stringResource(R.string.ledger_export_pdf_cd),
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                        IconButton(
+                            onClick = {
+                                onGenerateShareLedgerPdfUri(ledgerResult, isBangla) { res ->
+                                    res.onSuccess { uri ->
+                                        val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                                            type = "application/pdf"
+                                            putExtra(Intent.EXTRA_STREAM, uri)
+                                            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                        }
+                                        onSuppressAutoLock()
+                                        context.startActivity(Intent.createChooser(shareIntent, savedMsg))
+                                    }.onFailure { err ->
+                                        onShowMessage(err.localizedMessage ?: "Share error")
+                                    }
+                                }
+                            },
+                            modifier = Modifier.testTag("ledger_share_pdf_btn")
+                        ) {
+                            Icon(
+                                Icons.Default.Share,
+                                contentDescription = stringResource(R.string.ledger_share_pdf_cd)
+                            )
+                        }
                     }
                 }
             )

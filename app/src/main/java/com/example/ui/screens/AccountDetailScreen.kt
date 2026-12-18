@@ -21,6 +21,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Autorenew
+import androidx.compose.material.icons.filled.Balance
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Home
@@ -67,8 +68,10 @@ import com.example.data.local.AccountType
 import com.example.data.local.TransactionEntity
 import com.example.data.local.TransactionType
 import com.example.ui.components.AccountMaturityWizardSheet
+import com.example.ui.components.AccountReconciliationSheet
 import com.example.util.AccountMetricsAndStatement
 import com.example.util.BanglaFormatters
+import com.example.util.FinancialCalculator
 import kotlinx.coroutines.launch
 import java.io.File
 
@@ -108,7 +111,14 @@ fun AccountDetailScreen(
         onDone: (Boolean) -> Unit
     ) -> Unit = { _, _, _, _, cb -> cb(false) },
     onReopenAccount: (String) -> Unit = {},
-    onNavigateToAccount: (String) -> Unit = {}
+    onNavigateToAccount: (String) -> Unit = {},
+    onReconcileAccount: (
+        account: AccountEntity,
+        adjustmentType: TransactionType,
+        adjustmentAmount: Double,
+        noteText: String,
+        onDone: () -> Unit
+    ) -> Unit = { _, _, _, _, cb -> cb() }
 ) {
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
@@ -116,6 +126,7 @@ fun AccountDetailScreen(
     var showDeleteConfirm by remember { mutableStateOf(false) }
     var showOverflowMenu by remember { mutableStateOf(false) }
     var showMaturityWizard by remember { mutableStateOf(false) }
+    var showReconcileSheet by remember { mutableStateOf(false) }
     var showFullAccountNumber by remember(account?.id) { mutableStateOf(false) }
     var txSearchQuery by remember(account?.id) { mutableStateOf("") }
     var txFilter by remember(account?.id) { mutableStateOf(DetailTxFilter.ALL) }
@@ -189,6 +200,10 @@ fun AccountDetailScreen(
     val reopenedMsg = stringResource(R.string.detail_reopened_snack)
     val renewedSuccessMsg = stringResource(R.string.wizard_renew_success)
     val closedSuccessMsg = stringResource(R.string.wizard_close_success)
+    val reconciledMsg = stringResource(R.string.reconcile_success_snack)
+    val currentAccountBalance = remember(account, transactions) {
+        FinancialCalculator.calculateAccountPrincipalOrBalance(account, transactions)
+    }
     val timeline = remember(account.startDateMillis, account.maturityDateMillis) {
         AccountMetricsAndStatement.computeMaturityTimeline(
             startDateMillis = account.startDateMillis,
@@ -262,6 +277,15 @@ fun AccountDetailScreen(
                             onDismissRequest = { showOverflowMenu = false }
                         ) {
                             if (account.status == AccountStatus.ACTIVE) {
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.reconcile_btn)) },
+                                    leadingIcon = { Icon(Icons.Default.Balance, contentDescription = null) },
+                                    onClick = {
+                                        showOverflowMenu = false
+                                        showReconcileSheet = true
+                                    },
+                                    modifier = Modifier.testTag("detail_reconcile_menu")
+                                )
                                 DropdownMenuItem(
                                     text = { Text(stringResource(R.string.detail_maturity_action_btn)) },
                                     leadingIcon = { Icon(Icons.Default.Autorenew, contentDescription = null) },
@@ -460,6 +484,21 @@ fun AccountDetailScreen(
                     if (ok) {
                         scope.launch { snackbarHostState.showSnackbar(closedSuccessMsg) }
                     }
+                }
+            }
+        )
+    }
+
+    if (showReconcileSheet) {
+        AccountReconciliationSheet(
+            account = account,
+            appBalance = currentAccountBalance,
+            isBangla = isBangla,
+            onDismiss = { showReconcileSheet = false },
+            onConfirmReconcile = { txType, adjAmount, note ->
+                showReconcileSheet = false
+                onReconcileAccount(account, txType, adjAmount, note) {
+                    scope.launch { snackbarHostState.showSnackbar(reconciledMsg) }
                 }
             }
         )

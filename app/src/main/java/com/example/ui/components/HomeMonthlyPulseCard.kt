@@ -60,7 +60,8 @@ fun HomeMonthlyPulseCard(
     pulse: MonthlyDepositPulse,
     isBangla: Boolean,
     hideBalances: Boolean,
-    onOpenLedger: () -> Unit
+    onOpenLedger: () -> Unit,
+    onBatchPayDueClick: (() -> Unit)? = null
 ) {
     val allDpsPaid = pulse.activeDpsCount > 0 && pulse.unpaidDpsCount == 0
     val remainingDps = (pulse.expectedMonthlyDpsTotal - pulse.actualMonthlyDpsDeposited).coerceAtLeast(0.0)
@@ -182,6 +183,30 @@ fun HomeMonthlyPulseCard(
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.error
+                        )
+                    }
+                }
+                if (pulse.unpaidDpsCount > 0 && onBatchPayDueClick != null) {
+                    OutlinedButton(
+                        onClick = onBatchPayDueClick,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .testTag("home_batch_dps_pay_button")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.CheckCircle,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = stringResource(
+                                R.string.batch_dps_pay_btn,
+                                BanglaFormatters.formatInt(pulse.unpaidDpsCount, isBangla)
+                            ),
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold
                         )
                     }
                 }

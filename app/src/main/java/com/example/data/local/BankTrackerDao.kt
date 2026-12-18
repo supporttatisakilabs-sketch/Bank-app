@@ -136,4 +136,20 @@ interface BankTrackerDao {
 
     @Query("DELETE FROM transactions WHERE userId != '' AND userId != :activeUid")
     suspend fun deleteTransactionsForOtherUsers(activeUid: String)
+
+    // Family Vault Items
+    @Query("SELECT * FROM family_vault_items WHERE is_deleted = 0 ORDER BY updatedAt DESC")
+    fun observeActiveVaultItems(): Flow<List<FamilyVaultItemEntity>>
+
+    @Query("SELECT * FROM family_vault_items WHERE is_deleted = 0 ORDER BY updatedAt DESC")
+    suspend fun getActiveVaultItemsOnce(): List<FamilyVaultItemEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertVaultItem(item: FamilyVaultItemEntity)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertVaultItems(items: List<FamilyVaultItemEntity>)
+
+    @Query("UPDATE family_vault_items SET is_deleted = 1, updatedAt = :nowMillis WHERE id = :id")
+    suspend fun softDeleteVaultItem(id: String, nowMillis: Long)
 }

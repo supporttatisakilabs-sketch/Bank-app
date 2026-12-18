@@ -6,6 +6,7 @@ import com.example.data.local.AccountStatus
 import com.example.data.local.AccountType
 import com.example.data.local.BankTrackerDao
 import com.example.data.local.DemoDataCleanup
+import com.example.data.local.FamilyVaultItemEntity
 import com.example.data.local.SyncConflictEntity
 import com.example.data.local.SyncStatus
 import com.example.data.local.TransactionEntity
@@ -34,6 +35,7 @@ class BankRepository(
     private val bgSyncScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     val activeAccounts: Flow<List<AccountEntity>> = dao.observeActiveAccounts()
     val activeTransactions: Flow<List<TransactionEntity>> = dao.observeActiveTransactions()
+    val activeVaultItems: Flow<List<FamilyVaultItemEntity>> = dao.observeActiveVaultItems()
     val pendingUploadCount: Flow<Int> = dao.observePendingUploadCount()
     val conflicts: Flow<List<SyncConflictEntity>> = dao.observeConflicts()
     val conflictCount: Flow<Int> = dao.observeConflictCount()
@@ -146,6 +148,98 @@ class BankRepository(
         preferences.clearReminderSnooze(account.id)
         onLocalDataMutated()
         return true
+    }
+
+    suspend fun payBatchDpsInstallments(
+        items: List<Pair<AccountEntity, Double>>,
+        noteText: String
+    ): Int {
+        if (items.isEmpty()) return 0
+        val now = System.currentTimeMillis()
+        val monthKey = BanglaFormatters.monthKey(now)
+        val toInsert = mutableListOf<TransactionEntity>()
+        val paidAccountIds = mutableListOf<String>()
+
+        for ((account, customAmount) in items) {
+            if (account.accountType != AccountType.DPS || account.status != AccountStatus.ACTIVE) continue
+            val existingCount = dao.countDpsInstallmentForMonth(account.id, monthKey)
+            if (existingCount > 0) continue
+            val safeAmount = customAmount.coerceAtLeast(0.0)
+            if (safeAmount <= 0.0) continue
+            toInsert += TransactionEntity(
+                id = UUID.randomUUID().toString(),
+                accountId = account.id,
+                userId = account.userId,
+                txType = TransactionType.DEPOSIT,
+                amount = safeAmount,
+                transactionDateMillis = now,
+                installmentMonthKey = monthKey,
+                notes = noteText,
+                syncStatus = SyncStatus.PENDING_UPLOAD,
+                updatedAt = now,
+                createdAtMillis = now
+            )
+            paidAccountIds += account.id
+        }
+
+        if (toInsert.isEmpty()) return 0
+        dao.upsertTransactions(toInsert)
+        for (accId in paidAccountIds) {
+            preferences.clearReminderSnooze(accId)
+        }
+        onLocalDataMutated()
+        return toInsert.size
+    }
+
+    suspend fun saveBatchTransactions(transactions: List<TransactionEntity>): Int {
+        if (transactions.isEmpty()) return 0
+        val now = System.currentTimeMillis()
+        val sanitized = transactions
+            .filter { it.accountId.isNotBlank() && it.amount > 0.0 }
+            .map { tx ->
+                tx.copy(
+                    id = tx.id.ifBlank { UUID.randomUUID().toString() },
+                    notes = tx.notes.trim().take(240),
+                    syncStatus = SyncStatus.PENDING_UPLOAD,
+                    updatedAt = now,
+                    createdAtMillis = if (tx.createdAtMillis > 0L) tx.createdAtMillis else now,
+                    deleted = false
+                )
+            }
+        if (sanitized.isEmpty()) return 0
+        dao.upsertTransactions(sanitized)
+        onLocalDataMutated()
+        return sanitized.size
+    }
+
+    suspend fun saveVaultItem(item: FamilyVaultItemEntity) {
+        val now = System.currentTimeMillis()
+        val clean = item.copy(
+            id = item.id.ifBlank { UUID.randomUUID().toString() },
+            title = item.title.trim().take(100),
+            referenceCode = item.referenceCode.trim().take(100),
+            note = item.note.trim().take(400),
+            updatedAt = now,
+            deleted = false
+        )
+        dao.upsertVaultItem(clean)
+    }
+
+    suspend fun deleteVaultItem(id: String) {
+        dao.softDeleteVaultItem(id, System.currentTimeMillis())
+    }
+
+    suspend fun updateAccountNominee(accountId: String, nomineeName: String) {
+        val existing = dao.getAccountById(accountId) ?: return
+        val now = System.currentTimeMillis()
+        dao.upsertAccount(
+            existing.copy(
+                nomineeName = nomineeName.trim().take(80),
+                syncStatus = SyncStatus.PENDING_UPLOAD,
+                updatedAt = now
+            )
+        )
+        onLocalDataMutated()
     }
 
     suspend fun toggleAccountPinned(accountId: String) {
@@ -275,7 +369,15 @@ class BankRepository(
         return dao.getActiveAccountsOnce() to dao.getActiveTransactionsOnce()
     }
 
-    suspend fun restoreFromBackup(accounts: List<AccountEntity>, transactions: List<TransactionEntity>) {
+    suspend fun getVaultSnapshotForBackup(): List<FamilyVaultItemEntity> {
+        return dao.getActiveVaultItemsOnce()
+    }
+
+    suspend fun restoreFromBackup(
+        accounts: List<AccountEntity>,
+        transactions: List<TransactionEntity>,
+        vaultItems: List<FamilyVaultItemEntity> = emptyList()
+    ) {
         val now = System.currentTimeMillis()
         val (realAccounts, realTransactions) = DemoDataCleanup.filterRealAccountsAndTransactions(accounts, transactions)
         val normalizedAccounts = realAccounts
@@ -311,8 +413,22 @@ class BankRepository(
                     deleted = false
                 )
             }
+        val normalizedVault = vaultItems
+            .filter { it.id.isNotBlank() && it.title.isNotBlank() }
+            .map {
+                it.copy(
+                    title = it.title.trim().take(100),
+                    referenceCode = it.referenceCode.trim().take(100),
+                    note = it.note.trim().take(400),
+                    updatedAt = now,
+                    deleted = false
+                )
+            }
         dao.upsertAccounts(normalizedAccounts)
         dao.upsertTransactions(normalizedTx)
+        if (normalizedVault.isNotEmpty()) {
+            dao.upsertVaultItems(normalizedVault)
+        }
         onLocalDataMutated()
     }
 

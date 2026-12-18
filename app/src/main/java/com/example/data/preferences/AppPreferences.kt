@@ -36,7 +36,9 @@ data class UserSettingsState(
     val defaultSourceTaxRate: Double = 10.0,
     val reminderHourOfDay: Int = 9,
     val lastBackupMillis: Long = 0L,
-    val customBranches: List<com.example.data.directory.CustomBranchRecord> = emptyList()
+    val customBranches: List<com.example.data.directory.CustomBranchRecord> = emptyList(),
+    val selectedMemberProfile: com.example.data.local.AccountHolder? = null,
+    val hasEtinCertificate: Boolean = true
 ) {
     val isPinLockEnabled: Boolean get() = pinHash.isNotBlank() && pinSalt.isNotBlank()
 
@@ -70,6 +72,8 @@ class AppPreferences(private val context: Context) {
         val REMINDER_HOUR_OF_DAY = intPreferencesKey("reminder_hour_of_day")
         val LAST_BACKUP_MILLIS = longPreferencesKey("last_backup_millis")
         val CUSTOM_BRANCHES_JSON = stringPreferencesKey("custom_branches_json")
+        val SELECTED_MEMBER_PROFILE = stringPreferencesKey("selected_member_profile")
+        val HAS_ETIN_CERTIFICATE = booleanPreferencesKey("has_etin_certificate")
     }
 
     private val json = Json { ignoreUnknownKeys = true }
@@ -117,7 +121,11 @@ class AppPreferences(private val context: Context) {
             defaultSourceTaxRate = normalizedTax,
             reminderHourOfDay = normalizedHour,
             lastBackupMillis = prefs[Keys.LAST_BACKUP_MILLIS] ?: 0L,
-            customBranches = customBranchList
+            customBranches = customBranchList,
+            selectedMemberProfile = prefs[Keys.SELECTED_MEMBER_PROFILE]?.let { raw ->
+                com.example.data.local.AccountHolder.entries.firstOrNull { it.name == raw }
+            },
+            hasEtinCertificate = prefs[Keys.HAS_ETIN_CERTIFICATE] ?: true
         )
     }
 
@@ -277,6 +285,22 @@ class AppPreferences(private val context: Context) {
     suspend fun clearAllReminderSnoozes() {
         context.dataStore.edit { prefs ->
             prefs[Keys.SNOOZED_REMINDERS_JSON] = "{}"
+        }
+    }
+
+    suspend fun setSelectedMemberProfile(holder: com.example.data.local.AccountHolder?) {
+        context.dataStore.edit { prefs ->
+            if (holder == null) {
+                prefs.remove(Keys.SELECTED_MEMBER_PROFILE)
+            } else {
+                prefs[Keys.SELECTED_MEMBER_PROFILE] = holder.name
+            }
+        }
+    }
+
+    suspend fun setHasEtinCertificate(hasEtin: Boolean) {
+        context.dataStore.edit { prefs ->
+            prefs[Keys.HAS_ETIN_CERTIFICATE] = hasEtin
         }
     }
 }

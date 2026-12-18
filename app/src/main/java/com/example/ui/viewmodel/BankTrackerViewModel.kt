@@ -11,11 +11,14 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.BankTrackerApp
 import com.example.data.local.AccountEntity
+import com.example.data.local.AccountHolder
 import com.example.data.local.AccountType
 import com.example.data.local.AppLanguage
+import com.example.data.local.FamilyVaultItemEntity
 import com.example.data.local.SyncConflictEntity
 import com.example.data.local.SyncIndicatorState
 import com.example.data.local.TransactionEntity
+import com.example.data.local.TransactionType
 import com.example.data.preferences.AppPreferences
 import com.example.data.preferences.UserSettingsState
 import com.example.data.remote.BankSyncEngine
@@ -24,13 +27,18 @@ import com.example.ui.theme.ThemeMode
 import com.example.util.BackupManager
 import com.example.util.CalendarMilestoneEvent
 import com.example.util.FinancialCalculator
+import com.example.util.FiscalYearTaxSummary
 import com.example.util.MonthlyCashflowItem
 import com.example.util.MonthlyDepositPulse
 import com.example.util.MonthlyPulseAndPaymentCard
+import com.example.util.PdfLedgerAndTaxGenerator
 import com.example.util.PdfPortfolioGenerator
 import com.example.util.PortfolioSummary
 import com.example.util.SavingsGoalProgress
 import com.example.util.SecurityUtils
+import com.example.util.TaxAndLiquidityCalculator
+import com.example.util.UnifiedLedgerResult
+import com.example.util.UnpaidDpsCandidate
 import com.example.widget.BankTrackerWidget
 import com.example.worker.ReminderNotificationWorker
 import com.google.firebase.Firebase
@@ -48,10 +56,15 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.util.UUID
 
 data class BankTrackerUiState(
+    val allAccounts: List<AccountEntity> = emptyList(),
+    val allTransactions: List<TransactionEntity> = emptyList(),
     val accounts: List<AccountEntity> = emptyList(),
     val transactions: List<TransactionEntity> = emptyList(),
+    val vaultItems: List<FamilyVaultItemEntity> = emptyList(),
+    val unpaidDpsCandidates: List<UnpaidDpsCandidate> = emptyList(),
     val summary: PortfolioSummary = FinancialCalculator.buildPortfolioSummary(emptyList(), emptyList()),
     val monthlyDepositPulse: MonthlyDepositPulse = MonthlyPulseAndPaymentCard.computeMonthlyDepositPulse(emptyList(), emptyList()),
     val savingsGoalProgress: SavingsGoalProgress? = null,
@@ -103,10 +116,11 @@ class BankTrackerViewModel(
     private val baseDataFlow = combine(
         repository.activeAccounts,
         repository.activeTransactions,
+        repository.activeVaultItems,
         preferences.settingsFlow
-    ) { accounts, transactions, settings ->
+    ) { accounts, transactions, vaultItems, settings ->
         com.example.data.directory.BangladeshBankCatalog.updateCustomBranches(settings.customBranches)
-        Triple(accounts, transactions, settings)
+        BaseDataBundle(accounts, transactions, vaultItems, settings)
     }
 
     private val syncMetaFlow = combine(
@@ -135,7 +149,7 @@ class BankTrackerViewModel(
         val (locked, sharedSms, stats) = extra
         if (!lockInitialized) {
             lockInitialized = true
-            if (base.third.isPinLockEnabled) {
+            if (base.settings.isPinLockEnabled) {
                 _isLocked.value = true
             }
         }
@@ -146,32 +160,50 @@ class BankTrackerViewModel(
             syncMeta.pendingCount > 0 -> SyncIndicatorState.OfflinePending(syncMeta.pendingCount)
             else -> SyncIndicatorState.AutoSynced
         }
-        val isBangla = base.third.language.tag == "bn"
+        val isBangla = base.settings.language.tag == "bn"
+        val profileFilter = base.settings.selectedMemberProfile
+        val scopedAccounts = if (profileFilter == null) {
+            base.accounts
+        } else {
+            base.accounts.filter { it.accountHolder == profileFilter }
+        }
+        val scopedIds = scopedAccounts.mapTo(HashSet()) { it.id }
+        val scopedTransactions = if (profileFilter == null) {
+            base.transactions
+        } else {
+            base.transactions.filter { it.accountId in scopedIds }
+        }
+
         val summary = FinancialCalculator.buildPortfolioSummary(
-            accounts = base.first,
-            transactions = base.second,
+            accounts = scopedAccounts,
+            transactions = scopedTransactions,
             isBangla = isBangla
         )
         val goalProgress = FinancialCalculator.calculateSavingsGoalProgress(
             currentSavings = summary.totalSavings,
-            targetAmount = base.third.savingsGoalTarget
+            targetAmount = base.settings.savingsGoalTarget
         )
-        val monthlyCashflow = FinancialCalculator.calculateMonthlyCashflow(base.second, monthsBack = 6)
-        val monthlyPulse = MonthlyPulseAndPaymentCard.computeMonthlyDepositPulse(base.first, base.second)
+        val monthlyCashflow = FinancialCalculator.calculateMonthlyCashflow(scopedTransactions, monthsBack = 6)
+        val monthlyPulse = MonthlyPulseAndPaymentCard.computeMonthlyDepositPulse(scopedAccounts, scopedTransactions)
+        val unpaidCandidates = TaxAndLiquidityCalculator.findUnpaidDpsCandidates(scopedAccounts, scopedTransactions)
         val calendarEvents = FinancialCalculator.buildUpcomingCalendarEvents(
-            accounts = base.first,
-            transactions = base.second,
+            accounts = scopedAccounts,
+            transactions = scopedTransactions,
             horizonDays = 90
         )
         BankTrackerUiState(
-            accounts = base.first,
-            transactions = base.second,
+            allAccounts = base.accounts,
+            allTransactions = base.transactions,
+            accounts = scopedAccounts,
+            transactions = scopedTransactions,
+            vaultItems = base.vaultItems,
+            unpaidDpsCandidates = unpaidCandidates,
             summary = summary,
             monthlyDepositPulse = monthlyPulse,
             savingsGoalProgress = goalProgress,
             monthlyCashflow = monthlyCashflow,
             calendarEvents = calendarEvents,
-            settings = base.third,
+            settings = base.settings,
             syncIndicator = indicator,
             lastSyncError = syncMeta.lastSyncError,
             conflicts = syncMeta.conflicts,
@@ -242,6 +274,87 @@ class BankTrackerViewModel(
             val inserted = repository.markDpsInstallmentPaidThisMonth(account, noteText)
             if (inserted) refreshStorageStats()
             onResult(inserted)
+        }
+    }
+
+    fun payBatchDpsInstallments(
+        items: List<Pair<AccountEntity, Double>>,
+        noteText: String,
+        onResult: (Int) -> Unit
+    ) {
+        viewModelScope.launch {
+            val count = repository.payBatchDpsInstallments(items, noteText)
+            if (count > 0) refreshStorageStats()
+            onResult(count)
+        }
+    }
+
+    fun saveBatchSmsTransactions(
+        transactions: List<TransactionEntity>,
+        onResult: (Int) -> Unit
+    ) {
+        viewModelScope.launch {
+            val saved = repository.saveBatchTransactions(transactions)
+            if (saved > 0) refreshStorageStats()
+            onResult(saved)
+        }
+    }
+
+    fun reconcileAccountBalance(
+        account: AccountEntity,
+        adjustmentType: TransactionType,
+        adjustmentAmount: Double,
+        noteText: String,
+        onDone: () -> Unit
+    ) {
+        if (adjustmentAmount < 0.01) return
+        viewModelScope.launch {
+            val now = System.currentTimeMillis()
+            val tx = TransactionEntity(
+                id = UUID.randomUUID().toString(),
+                accountId = account.id,
+                userId = account.userId,
+                txType = adjustmentType,
+                amount = adjustmentAmount,
+                transactionDateMillis = now,
+                notes = noteText.trim().take(240)
+            )
+            repository.saveTransaction(tx)
+            refreshStorageStats()
+            onDone()
+        }
+    }
+
+    fun saveVaultItem(item: FamilyVaultItemEntity, onDone: () -> Unit = {}) {
+        viewModelScope.launch {
+            repository.saveVaultItem(item)
+            onDone()
+        }
+    }
+
+    fun deleteVaultItem(id: String) {
+        viewModelScope.launch {
+            repository.deleteVaultItem(id)
+        }
+    }
+
+    fun updateAccountNominee(accountId: String, nomineeName: String, onDone: () -> Unit = {}) {
+        viewModelScope.launch {
+            repository.updateAccountNominee(accountId, nomineeName)
+            onDone()
+        }
+    }
+
+    fun setSelectedMemberProfile(holder: AccountHolder?) {
+        viewModelScope.launch {
+            preferences.setSelectedMemberProfile(holder)
+            BankTrackerWidget.refreshAll(appContext)
+        }
+    }
+
+    fun setHasEtinCertificate(hasEtin: Boolean) {
+        viewModelScope.launch {
+            preferences.setHasEtinCertificate(hasEtin)
         }
     }
 
@@ -345,7 +458,10 @@ class BankTrackerViewModel(
     }
 
     fun setHideBalances(hide: Boolean) {
-        viewModelScope.launch { preferences.setHideBalances(hide) }
+        viewModelScope.launch {
+            preferences.setHideBalances(hide)
+            BankTrackerWidget.refreshAll(appContext)
+        }
     }
 
     fun setScreenshotBlocked(blocked: Boolean) {
@@ -548,9 +664,10 @@ class BankTrackerViewModel(
             val result = withContext(Dispatchers.IO) {
                 runCatching {
                     val (accounts, txs) = repository.getSnapshotForBackup()
+                    val vaultItems = repository.getVaultSnapshotForBackup()
                     val customBranches = uiState.value.settings.customBranches
                     appContext.contentResolver.openOutputStream(uri)?.use { out ->
-                        BackupManager.writeJsonBackup(out, accounts, txs, customBranches)
+                        BackupManager.writeJsonBackup(out, accounts, txs, customBranches, vaultItems)
                     } ?: error("Cannot open output stream")
                 }
             }
@@ -568,7 +685,7 @@ class BankTrackerViewModel(
                     val payload = appContext.contentResolver.openInputStream(uri)?.use { input ->
                         BackupManager.readJsonBackup(input)
                     } ?: error("Cannot open backup file")
-                    repository.restoreFromBackup(payload.accounts, payload.transactions)
+                    repository.restoreFromBackup(payload.accounts, payload.transactions, payload.vaultItems)
                     preferences.mergeRestoredCustomBranches(payload.customBranches)
                     payload.accounts.size to payload.transactions.size
                 }
@@ -577,6 +694,115 @@ class BankTrackerViewModel(
             onResult(result)
         }
     }
+
+    fun exportFilteredLedgerCsvToUri(
+        uri: Uri,
+        resultLedger: UnifiedLedgerResult,
+        isBangla: Boolean,
+        onResult: (Result<Unit>) -> Unit
+    ) {
+        viewModelScope.launch {
+            val res = withContext(Dispatchers.IO) {
+                runCatching {
+                    appContext.contentResolver.openOutputStream(uri)?.use { out ->
+                        PdfLedgerAndTaxGenerator.writeFilteredLedgerCsv(out, resultLedger, isBangla)
+                    } ?: error("Cannot open output stream")
+                }
+            }
+            onResult(res)
+        }
+    }
+
+    fun exportFilteredLedgerPdfToUri(
+        uri: Uri,
+        resultLedger: UnifiedLedgerResult,
+        isBangla: Boolean,
+        onResult: (Result<Unit>) -> Unit
+    ) {
+        viewModelScope.launch {
+            val res = withContext(Dispatchers.IO) {
+                runCatching {
+                    appContext.contentResolver.openOutputStream(uri)?.use { out ->
+                        PdfLedgerAndTaxGenerator.writeFilteredLedgerPdf(appContext, out, resultLedger, isBangla)
+                    } ?: error("Cannot open output stream")
+                }
+            }
+            onResult(res)
+        }
+    }
+
+    fun generateShareLedgerPdfUri(
+        resultLedger: UnifiedLedgerResult,
+        isBangla: Boolean,
+        onResult: (Result<Uri>) -> Unit
+    ) {
+        viewModelScope.launch {
+            val res = withContext(Dispatchers.IO) {
+                runCatching {
+                    PdfLedgerAndTaxGenerator.generateShareableLedgerPdfUri(appContext, resultLedger, isBangla)
+                }
+            }
+            onResult(res)
+        }
+    }
+
+    fun exportTaxCsvToUri(
+        uri: Uri,
+        taxSummary: FiscalYearTaxSummary,
+        isBangla: Boolean,
+        onResult: (Result<Unit>) -> Unit
+    ) {
+        viewModelScope.launch {
+            val res = withContext(Dispatchers.IO) {
+                runCatching {
+                    appContext.contentResolver.openOutputStream(uri)?.use { out ->
+                        PdfLedgerAndTaxGenerator.writeFiscalTaxCsv(out, taxSummary, isBangla)
+                    } ?: error("Cannot open output stream")
+                }
+            }
+            onResult(res)
+        }
+    }
+
+    fun exportTaxPdfToUri(
+        uri: Uri,
+        taxSummary: FiscalYearTaxSummary,
+        isBangla: Boolean,
+        onResult: (Result<Unit>) -> Unit
+    ) {
+        viewModelScope.launch {
+            val res = withContext(Dispatchers.IO) {
+                runCatching {
+                    appContext.contentResolver.openOutputStream(uri)?.use { out ->
+                        PdfLedgerAndTaxGenerator.writeFiscalTaxPdf(appContext, out, taxSummary, isBangla)
+                    } ?: error("Cannot open output stream")
+                }
+            }
+            onResult(res)
+        }
+    }
+
+    fun generateShareTaxPdfUri(
+        taxSummary: FiscalYearTaxSummary,
+        isBangla: Boolean,
+        onResult: (Result<Uri>) -> Unit
+    ) {
+        viewModelScope.launch {
+            val res = withContext(Dispatchers.IO) {
+                runCatching {
+                    PdfLedgerAndTaxGenerator.generateShareableTaxPdfUri(appContext, taxSummary, isBangla)
+                }
+            }
+            onResult(res)
+        }
+    }
+
+    private data class BaseDataBundle(
+        val accounts: List<AccountEntity>,
+        val transactions: List<TransactionEntity>,
+        val vaultItems: List<FamilyVaultItemEntity>,
+        val settings: UserSettingsState
+    )
 
     private data class SyncMeta(
         val syncing: Boolean,

@@ -625,5 +625,100 @@
     <string name="wizard_close_confirm">Encash &amp; Close Account</string>
     <string name="wizard_close_success">Account closed safely</string>
     <string name="accounts_filter_closed">Closed (%1$s)</string>
+
+    <!-- Global Profile Switcher & Batch DPS -->
+    <string name="profile_all">All</string>
+    <string name="batch_dps_pay_btn">Pay Due (%1$s)</string>
+    <string name="batch_dps_sheet_title">Pay Due DPS Installments</string>
+    <string name="batch_dps_sheet_sub">Verify amounts and save all due DPS for %1$s</string>
+    <string name="batch_dps_confirm_btn">Pay Selected (%1$s)</string>
+    <string name="batch_dps_paid_snack">Marked %1$s DPS installment(s) paid</string>
+    <string name="batch_dps_none_snack">Selected installments were already paid this month</string>
+    <string name="batch_dps_overdue_tag">Overdue</string>
+    <string name="batch_dps_due_tag">Due %1$s</string>
+
+    <!-- Home Tax & Nominee Audit Card -->
+    <string name="home_tax_vault_alert_title">Nominee &amp; Tax Readiness</string>
+    <string name="home_tax_vault_nominee_missing">%1$s active account(s) have no nominee assigned.</string>
+    <string name="home_tax_vault_open_btn">Tax &amp; Vault</string>
+
+    <!-- Tax, Nominee Audit, Family Vault & Liquidity Ladder -->
+    <string name="reports_tab_tax_vault">Tax &amp; Vault</string>
+    <string name="reports_liquidity_title">Emergency Liquidity &amp; FDR Ladder</string>
+    <string name="reports_liquidity_liquid">Liquid (Savings/Current)</string>
+    <string name="reports_liquidity_locked">Locked (DPS/FDR)</string>
+    <string name="reports_liquidity_healthy">Healthy liquid buffer (%1$s)</string>
+    <string name="reports_liquidity_caution">Moderate liquid buffer (%1$s — aim 20%%+)</string>
+    <string name="reports_liquidity_low">Low liquid cash (%1$s) — keep emergency buffer</string>
+    <string name="reports_ladder_cliff_warn">Maturity Cliff: %1$s of FDRs mature in "%2$s". Consider staggered 3/6/12M renewals.</string>
+    <string name="reports_ladder_empty">Add active FDR accounts to analyze your maturity ladder.</string>
+    <string name="tax_fy_title">Bangladesh FY Tax &amp; TDS Summary</string>
+    <string name="tax_fy_disclaimer">Estimated summary using your rates &amp; BD excise slabs. Match official bank certificates before filing.</string>
+    <string name="tax_etin_active">e-TIN Active (10% Standard TDS)</string>
+    <string name="tax_etin_missing">No e-TIN (15% TDS may apply)</string>
+    <string name="tax_gross_profit">Est. Gross Profit</string>
+    <string name="tax_tds_deducted">Est. Source Tax (TDS)</string>
+    <string name="tax_excise_total">Est. BD Excise Duty</string>
+    <string name="tax_net_profit">Net Profit After Tax</string>
+    <string name="tax_dps_rebate_note">5+ Yr DPS Tax Rebate Deposit: %1$s (Cap ৳1,20,000)</string>
+    <string name="tax_bank_breakdown">Bank-wise FY Breakdown</string>
+    <string name="tax_export_pdf">Tax PDF</string>
+    <string name="tax_export_csv">Tax CSV</string>
+    <string name="tax_share_pdf">Share Tax PDF</string>
+    <string name="tax_export_saved">Fiscal tax report saved</string>
+    <string name="vault_audit_title">Nominee Audit &amp; Quick Fix</string>
+    <string name="vault_audit_all_ok">All %1$s active accounts have nominees assigned.</string>
+    <string name="vault_quick_fix_btn">Add Nominee</string>
+    <string name="vault_quick_fix_title">Update Nominee — %1$s</string>
+    <string name="vault_family_title">Family Document &amp; Reference Vault</string>
+    <string name="vault_family_privacy_note">Save branch RM contacts, e-TIN refs &amp; folio IDs — never store PINs or passwords here.</string>
+    <string name="vault_add_btn">Add Record</string>
+    <string name="vault_empty">No vault records yet. Add e-TIN ref, Sanchaypatra folio, or RM contact for family safety.</string>
+    <string name="vault_cat_nominee">Nominee / NID Ref</string>
+    <string name="vault_cat_tin">e-TIN / Tax Ref</string>
+    <string name="vault_cat_sanchay">Sanchaypatra Folio</string>
+    <string name="vault_cat_rm">Bank Manager / RM</string>
+    <string name="vault_cat_emergency">Emergency Note</string>
+    <string name="vault_title_label">Title (e.g., e-TIN / Bank RM)</string>
+    <string name="vault_ref_label">Reference / Folio / Phone</string>
+    <string name="vault_note_label">Additional Note</string>
+
+    <!-- Unified Ledger Export & Reconciliation -->
+    <string name="ledger_export_pdf_cd">Export Ledger PDF</string>
+    <string name="ledger_export_csv_cd">Export Ledger CSV</string>
+    <string name="ledger_share_pdf_cd">Share Ledger PDF</string>
+    <string name="ledger_export_saved">Filtered ledger statement saved</string>
+    <string name="reconcile_btn">Reconcile</string>
+    <string name="reconcile_title">Bank Statement Balance Match</string>
+    <string name="reconcile_app_balance">App Calculated Balance</string>
+    <string name="reconcile_stmt_input">Actual Bank Statement Balance (BDT)</string>
+    <string name="reconcile_diff_match">Balances match 100%! No adjustment needed.</string>
+    <string name="reconcile_diff_credit">Adjustment needed: +%1$s (Deposit / Profit)</string>
+    <string name="reconcile_diff_debit">Adjustment needed: -%1$s (Withdrawal / Charge)</string>
+    <string name="reconcile_reason_profit">Bank Profit / Interest Credit</string>
+    <string name="reconcile_reason_charge">Bank SMS / Card / VAT Charge</string>
+    <string name="reconcile_reason_tax">Source Tax (TDS) / Excise Duty</string>
+    <string name="reconcile_reason_other">Manual Balance Adjustment</string>
+    <string name="reconcile_confirm_btn">Save Adjustment Entry</string>
+    <string name="reconcile_success_snack">Account balance reconciled</string>
+
+    <!-- Clipboard & Multi-SMS Batch Parser -->
+    <string name="sms_paste_clipboard_btn">Paste &amp; Scan Clipboard</string>
+    <string name="sms_clipboard_detected">Bank SMS detected in clipboard — tap to fill</string>
+    <string name="sms_clipboard_empty">No text found in clipboard</string>
+    <string name="sms_batch_hint">Paste 1 or more bank SMS separated by blank lines or ---</string>
+    <string name="sms_batch_found">Detected %1$s SMS transaction(s)</string>
+    <string name="sms_batch_duplicate">Possible duplicate (similar amount today)</string>
+    <string name="sms_batch_select_acc">Select Account</string>
+    <string name="sms_batch_save_all">Save Selected (%1$s)</string>
+    <string name="sms_batch_saved_snack">Saved %1$s transaction(s) from SMS</string>
+
+    <!-- Modern Widget -->
+    <string name="widget_masked_balance">৳ ••••••</string>
+    <string name="widget_dps_progress">DPS: %1$s/%2$s paid</string>
+    <string name="widget_all_dps_done">DPS: All %1$s paid ✓</string>
+    <string name="widget_quick_tx">+ Tx</string>
+    <string name="widget_quick_sms">SMS Parse</string>
+    <string name="widget_refresh_cd">Refresh widget</string>
 </resources>
 
